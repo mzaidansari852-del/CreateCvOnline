@@ -142,9 +142,11 @@ export const config = {
   matcher: [
     /*
      * Everything except static assets and the files that must be served verbatim.
-     * Keeping `sitemap.xml` and `robots.txt` out avoids any chance of a redirect
-     * confusing a crawler.
+     * Keeping `sitemap.xml`, `robots.txt` and `ads.txt` out avoids any chance of a
+     * redirect confusing the crawler or verifier that came for them. AdSense fetches
+     * `/ads.txt` and reads it as plain text: a 308 to a localised path, or a `Set-Cookie`
+     * it did not ask for, is a failed verification with no explanation attached.
      */
-    '/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|manifest.webmanifest|robots.txt|sitemap.xml|template-previews|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|woff2?)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|manifest.webmanifest|robots.txt|sitemap.xml|ads.txt|template-previews|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|woff2?)$).*)',
   ],
 };

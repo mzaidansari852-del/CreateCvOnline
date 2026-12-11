@@ -226,10 +226,11 @@ export const TRANSLATED_PATHS: Record<string, PathGroup> = {
     nl: '/nl/cookies',
   },
   /*
-   * The blog *index*, English and French.
+   * The blog *index*: `/blog`, `/fr/blog` and `/de/ratgeber`.
    *
    * The indexes are genuine equivalents — each is "the CV advice section" for its
-   * language — so the pairing is honest and the language switcher should offer it.
+   * language — so the pairing is honest and the language switcher should offer it. German
+   * sits at `ratgeber` rather than `blog` because that is the word German readers search.
    *
    * The articles underneath them are not paired and must not be. They are not
    * translations: `photo-sur-cv` exists because the answer in France differs from the
@@ -237,7 +238,7 @@ export const TRANSLATED_PATHS: Record<string, PathGroup> = {
    * `hreflang` claiming otherwise would point at an approximation, which is the failure
    * this file keeps warning about.
    */
-  '/blog': { en: '/blog', fr: '/fr/blog' },
+  '/blog': { en: '/blog', fr: '/fr/blog', de: '/de/ratgeber' },
   /*
    * ── Deliberately absent ──────────────────────────────────────────────────────
    *

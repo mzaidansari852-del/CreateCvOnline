@@ -9,7 +9,7 @@ import {
   getRelatedPosts,
   postLocale,
 } from '@/lib/blog';
-import { LOCALES } from '@/lib/i18n/locales';
+import { DEFAULT_LOCALE, LOCALES, LOCALE_META } from '@/lib/i18n/locales';
 
 /**
  * The blog, once it stopped being monolingual.
@@ -18,68 +18,75 @@ import { LOCALES } from '@/lib/i18n/locales';
  * it. The listings are all language-scoped by default, and each place that forgets breaks
  * somewhere else:
  *
- *   - `getAllSlugs()` feeds `generateStaticParams`. Unscoped, every French article is
- *     *also* prerendered at `/blog/<slug>` — the whole French blog published a second
- *     time in English clothing, at URLs nothing links to and Google would treat as the
- *     canonical duplicate of the real one.
- *   - `getRelatedPosts` and `getAdjacentPosts` would offer a French reader an English
- *     article as the next thing to read.
+ *   - `getAllSlugs()` feeds `generateStaticParams`. Unscoped, every French article would
+ *     also be prerendered at `/blog/<slug>`. (That is not the only way to get such a
+ *     duplicate — on-demand rendering is the other, and it is what actually reached
+ *     production; `blog-routes.test.ts` covers it by calling the routes.)
+ *   - `getRelatedPosts` and `getAdjacentPosts` would offer a reader an article in another
+ *     language as the next thing to read.
  *   - `blogPath` is what cards link to. It used to be a hardcoded `/blog/${slug}` inside
  *     `PostCard`, which would have sent every French card to a 404.
  */
 
-const french = getAllPosts('fr');
-const english = getAllPosts();
+/** The languages that actually have articles — the ones worth cross-checking. */
+const WRITTEN = LOCALES.filter((locale) => getAllPosts(locale).length > 0);
 
 describe('blog locales', () => {
-  it('has articles in French', () => {
+  it('has articles in English, French and German', () => {
     // If this fails the rest is vacuous — every "only French" assertion passes on [].
-    expect(french.length).toBeGreaterThan(0);
+    expect(WRITTEN).toEqual(expect.arrayContaining(['en', 'fr', 'de']));
   });
 
-  it('keeps each listing to its own language', () => {
-    expect(french.every((post) => postLocale(post) === 'fr')).toBe(true);
-    expect(english.every((post) => postLocale(post) === 'en')).toBe(true);
+  it.each(WRITTEN)('keeps the %s listing to its own language', (locale) => {
+    expect(getAllPosts(locale).every((post) => postLocale(post) === locale)).toBe(true);
   });
 
   it('defaults to English, so untagged articles are unaffected', () => {
     // The ten articles written before `locale` existed carry no field at all.
-    expect(english.some((post) => post.locale === undefined)).toBe(true);
+    expect(getAllPosts().some((post) => post.locale === undefined)).toBe(true);
+    expect(getAllPosts().every((post) => postLocale(post) === DEFAULT_LOCALE)).toBe(true);
   });
 
-  it('never prerenders a French article under /blog', () => {
-    const englishSlugs = new Set(getAllSlugs());
-    for (const post of french) {
-      expect(englishSlugs.has(post.slug), `${post.slug} leaked into /blog`).toBe(false);
+  it.each(WRITTEN)('gives the %s route only its own slugs to prerender', (locale) => {
+    const own = new Set(getAllPosts(locale).map((post) => post.slug));
+    for (const slug of getAllSlugs(locale)) expect(own.has(slug), slug).toBe(true);
+  });
+
+  it.each(WRITTEN)('addresses %s articles under their own language root', (locale) => {
+    for (const post of getAllPosts(locale)) {
+      expect(blogPath(post)).toBe(`${blogRoot(locale)}/${post.slug}`);
     }
   });
 
-  it('addresses an article under its own language root', () => {
-    for (const post of french) expect(blogPath(post)).toBe(`/fr/blog/${post.slug}`);
-    for (const post of english) expect(blogPath(post)).toBe(`/blog/${post.slug}`);
+  it('puts every root under its language prefix, each in a distinct place', () => {
+    /*
+     * Not "every root ends in /blog": German is \`/de/ratgeber\`, because Ratgeber is what
+     * German readers search for. What matters is that a root belongs to its language's
+     * part of the site and that no two languages share one.
+     */
+    for (const locale of LOCALES) {
+      expect(blogRoot(locale).startsWith(`${LOCALE_META[locale].prefix}/`)).toBe(true);
+    }
+    expect(new Set(LOCALES.map(blogRoot)).size).toBe(LOCALES.length);
   });
 
-  it('declares a root for every locale, so adding a language is a content change', () => {
-    for (const locale of LOCALES) expect(blogRoot(locale)).toMatch(/^\/[a-z/]*blog$/);
-  });
-
-  it('keeps related and adjacent articles in the same language', () => {
-    for (const post of french) {
+  it.each(WRITTEN)('keeps related and adjacent %s articles in the same language', (locale) => {
+    for (const post of getAllPosts(locale)) {
       for (const related of getRelatedPosts(post.slug, 3)) {
-        expect(postLocale(related), `${post.slug} → ${related.slug}`).toBe('fr');
+        expect(postLocale(related), `${post.slug} → ${related.slug}`).toBe(locale);
       }
       const { previous, next } = getAdjacentPosts(post.slug);
       for (const neighbour of [previous, next]) {
-        if (neighbour) expect(postLocale(neighbour)).toBe('fr');
+        if (neighbour) expect(postLocale(neighbour)).toBe(locale);
       }
     }
   });
 
-  it('does not point a French article at an English one in "related"', () => {
-    const frenchSlugs = new Set(french.map((post) => post.slug));
-    for (const post of french) {
+  it.each(WRITTEN)('never lists an article in another language as %s "related"', (locale) => {
+    const own = new Set(getAllPosts(locale).map((post) => post.slug));
+    for (const post of getAllPosts(locale)) {
       for (const slug of post.related) {
-        expect(frenchSlugs.has(slug), `${post.slug} lists ${slug}`).toBe(true);
+        expect(own.has(slug), `${post.slug} lists ${slug}`).toBe(true);
       }
     }
   });

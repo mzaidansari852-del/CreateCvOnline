@@ -476,6 +476,7 @@ export const FOOTER: Record<Locale, {
       {
         label: 'Wissen',
         links: [
+          { label: 'Ratgeber', href: '/de/ratgeber' },
           { label: 'Lebenslauf-Muster', href: '/de/lebenslauf-muster' },
           { label: 'ATS-Lebenslauf', href: '/de/ats-lebenslauf' },
           { label: 'Häufige Fragen', href: '/de/faq' },

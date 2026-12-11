@@ -120,15 +120,18 @@ for (const post of POSTS) BY_LOCALE[postLocale(post)].push(post);
 /**
  * Where each language's blog lives.
  *
- * German and Dutch have no articles yet and therefore no routes; the entries are here so
- * that adding one is a content change rather than a hunt through the components for a
- * hardcoded `/blog/`. `blogPath()` only ever returns a path for a language that has an
- * article in it.
+ * German uses its own word: `/de/ratgeber`, because Ratgeber is what German readers search
+ * for when they want advice, and a path that carries the search term is the rule
+ * `lib/i18n/locales.ts` applies to every localised page. French readers do say "blog".
+ *
+ * Dutch has no articles yet and therefore no route; its entry is here so that adding the
+ * first one is a content change rather than a hunt through the components for a hardcoded
+ * `/blog/`. `blogPath()` only ever returns a path for a language that has an article in it.
  */
 const BLOG_ROOT: Record<Locale, string> = {
   en: '/blog',
   fr: '/fr/blog',
-  de: '/de/blog',
+  de: '/de/ratgeber',
   nl: '/nl/blog',
 };
 

@@ -39,3 +39,13 @@ export const redactionFr: BlogAuthor = {
   role: 'Conseils CV et candidature',
   avatarInitials: 'CC',
 };
+
+/**
+ * The German-language byline, a team identity for the same reason as `redactionFr`: an
+ * English name and job title on a page written for German applicants reads as an import.
+ */
+export const redaktionDe: BlogAuthor = {
+  name: 'Die CreateCVOnline-Redaktion',
+  role: 'Lebenslauf und Bewerbung',
+  avatarInitials: 'CC',
+};

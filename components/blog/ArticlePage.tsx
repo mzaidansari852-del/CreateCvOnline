@@ -52,9 +52,10 @@ type PickKey = 'ats' | 'technology' | 'senior' | 'first' | 'international' | 'de
 /**
  * Which template strip belongs under this article, from its own tags and category.
  *
- * One function covering every language: the tag vocabularies differ ("Students" and
- * "Étudiants"), but they map onto the same six answers, and splitting it per language
- * would mean an article tagged in French quietly falling through to the default strip.
+ * One function covering every language: the tag vocabularies differ ("Students",
+ * "Étudiants", "Berufseinstieg"), but they map onto the same six answers, and splitting it
+ * per language would mean an article tagged in one language quietly falling through to the
+ * default strip.
  */
 function pickKeyFor(post: BlogPost): PickKey {
   const tags = new Set(post.tags);
@@ -68,7 +69,9 @@ function pickKeyFor(post: BlogPost): PickKey {
     tags.has('First CV') ||
     tags.has('Alternance') ||
     tags.has('Étudiants') ||
-    tags.has('Premier CV')
+    tags.has('Premier CV') ||
+    tags.has('Berufseinstieg') ||
+    tags.has('Ausbildung')
   ) {
     return 'first';
   }
@@ -76,7 +79,8 @@ function pickKeyFor(post: BlogPost): PickKey {
     post.category === 'International' ||
     tags.has('Country conventions') ||
     tags.has('International') ||
-    tags.has('CV français')
+    tags.has('CV français') ||
+    tags.has('Bewerbung in Deutschland')
   ) {
     return 'international';
   }
@@ -157,6 +161,38 @@ const PICK_COPY: Partial<Record<Locale, PickCopy>> = {
       title: 'Des modèles pour écrire tout cela',
       description:
         'Des mises en page actuelles, aérées, avec une seule couleur d’accent. Le point de départ le plus sûr quand on ne sait pas ce que le secteur attend.',
+    },
+  },
+  de: {
+    ats: {
+      title: 'Layouts, die eine Bewerbungssoftware sauber liest',
+      description:
+        'Eine Spalte, echte Überschriften, keine Tabellen und kein Text in Bildern — Vorlagen, die aus einem Bewerbermanagementsystem in der Reihenfolge herauskommen, in der Sie sie geschrieben haben.',
+    },
+    technology: {
+      title: 'Vorlagen mit Platz für Tech-Stack und Projekte',
+      description:
+        'Layouts für technische Profile, die Projekten, Werkzeugen und Open-Source-Arbeit eigenen Raum geben, ohne das Dokument in eine Stichwortliste zu verwandeln.',
+    },
+    senior: {
+      title: 'Vorlagen für Führungskräfte',
+      description:
+        'Zurückhaltende, strukturierte Designs, die Verantwortung, Budget und Ergebnisse vor Dekoration stellen — für Leser, die einen Lebenslauf zuerst nach Sorgfalt beurteilen.',
+    },
+    first: {
+      title: 'Vorlagen für den ersten Lebenslauf',
+      description:
+        'Schlichte, luftige Layouts, die auch dann gut wirken, wenn die Ausbildung mehr Platz einnimmt als die Berufserfahrung — und die ein Bewerbungsportal unbeschadet übersteht.',
+    },
+    international: {
+      title: 'Vorlagen, die über Grenzen funktionieren',
+      description:
+        'Konventionelle Formate, die auf den meisten Märkten normal wirken, in A4 oder US Letter, mit Fotofeld je nach Bewerbung an oder aus.',
+    },
+    default: {
+      title: 'Vorlagen, um das umzusetzen',
+      description:
+        'Zeitgemäße Layouts mit Luft und einer einzigen Akzentfarbe. Der sicherste Ausgangspunkt, wenn Sie nicht wissen, was Ihre Branche erwartet.',
     },
   },
 };

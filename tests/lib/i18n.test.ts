@@ -69,7 +69,7 @@ describe('locale model', () => {
     // whenever one of them gets translated — `/about` was here until it was written in
     // French. An assertion naming a translated page passes for the wrong reason and stops
     // testing anything.
-    expect(alternatesFor('/blog')).toBeNull();
+    expect(alternatesFor('/resume-builder')).toBeNull();
     expect(alternatesFor('/resume-examples')).toBeNull();
     expect(alternatesFor('/cv-for/nurse')).toBeNull();
   });
@@ -376,17 +376,48 @@ describe('sitemap', () => {
     }
   });
 
-  it('never lets a translated page go out unpaired', () => {
+  it('pairs a localised page when a translation exists, and never otherwise', () => {
+    /*
+     * This used to read "every URL under /fr, /de or /nl carries alternates", which held
+     * while everything under those prefixes was a translation of an English page.
+     *
+     * The French blog ended that. `/fr/blog/photo-sur-cv` is published in French only —
+     * the answer it gives is specific to applying in France and there is no English
+     * article making the same argument — so it has nothing to pair with, and
+     * `TRANSLATED_PATHS` deliberately does not list it.
+     *
+     * The guarantee worth keeping is not "everything is paired" but "the sitemap agrees
+     * with the path map": a page the map pairs must go out paired, and a page it does not
+     * must go out claiming nothing. The second half is the one that matters — an
+     * `hreflang` pointing at an approximation is what gets a whole cluster discarded.
+     */
     const prefixes = LOCALES.filter((code) => code !== DEFAULT_LOCALE).map(
       (code) => `${LOCALE_META[code].prefix}/`,
     );
-    const translated = entries.filter((entry) =>
+    const localised = entries.filter((entry) =>
       prefixes.some((prefix) => new URL(entry.url).pathname.startsWith(prefix)),
     );
-    expect(translated.length).toBeGreaterThan(100);
-    for (const entry of translated) {
-      expect(entry.alternates?.languages, entry.url).toBeTruthy();
+    expect(localised.length).toBeGreaterThan(100);
+
+    let paired = 0;
+    for (const entry of localised) {
+      // Path *and* query: `/fr/blog` is paired with `/blog`, but
+      // `/fr/blog?category=marche-francais` is a filtered view of a French-only
+      // category and has no English counterpart to point at.
+      const url = new URL(entry.url);
+      const group = alternatesFor(`${url.pathname}${url.search}`);
+      if (group) {
+        expect(entry.alternates?.languages, `${entry.url} is translated but unpaired`).toBeTruthy();
+        paired += 1;
+      } else {
+        expect(
+          entry.alternates?.languages,
+          `${entry.url} has no translation but claims one`,
+        ).toBeFalsy();
+      }
     }
+    // The unpaired case must not be the only one exercised, or this stops testing pairing.
+    expect(paired).toBeGreaterThan(100);
   });
 
   it('has no duplicate URLs', () => {

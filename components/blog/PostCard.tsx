@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import { Badge } from '@/components/ui/feedback';
-import { formatPostDate } from '@/lib/blog';
+import { blogPath, formatPostDate, postLocale } from '@/lib/blog';
 import { cn } from '@/lib/utils/cn';
 import type { BlogPost } from '@/types/blog';
 
@@ -23,7 +23,7 @@ function AuthorLine({ post, className }: { post: BlogPost; className?: string })
         {post.author.avatarInitials}
       </span>
       <span className="min-w-0 truncate">
-        {post.author.name} · <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time>
+        {post.author.name} · <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt, postLocale(post))}</time>
       </span>
     </div>
   );
@@ -41,7 +41,7 @@ export function PostCard({
   return (
     <article className={cn('h-full', className)}>
       <Link
-        href={`/blog/${post.slug}`}
+        href={blogPath(post)}
         className="group flex h-full flex-col rounded-xl border border-ink-200 bg-white p-5 transition-all duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
       >
         <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -70,7 +70,7 @@ export function FeaturedPostCard({ post, className }: { post: BlogPost; classNam
   return (
     <article className={className}>
       <Link
-        href={`/blog/${post.slug}`}
+        href={blogPath(post)}
         className="group grid gap-6 overflow-hidden rounded-2xl border border-ink-200 bg-white p-6 transition-all duration-200 hover:border-brand-300 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:p-8 lg:grid-cols-[1.35fr_1fr] lg:items-center"
       >
         <div>

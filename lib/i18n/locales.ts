@@ -226,6 +226,19 @@ export const TRANSLATED_PATHS: Record<string, PathGroup> = {
     nl: '/nl/cookies',
   },
   /*
+   * The blog *index*, English and French.
+   *
+   * The indexes are genuine equivalents — each is "the CV advice section" for its
+   * language — so the pairing is honest and the language switcher should offer it.
+   *
+   * The articles underneath them are not paired and must not be. They are not
+   * translations: `photo-sur-cv` exists because the answer in France differs from the
+   * answer in London, and there is no English article making the same argument. An
+   * `hreflang` claiming otherwise would point at an approximation, which is the failure
+   * this file keeps warning about.
+   */
+  '/blog': { en: '/blog', fr: '/fr/blog' },
+  /*
    * ── Deliberately absent ──────────────────────────────────────────────────────
    *
    * `/resume-builder`, `/resume-maker`, `/resume-templates`, `/resume-examples` and
@@ -245,10 +258,14 @@ export const TRANSLATED_PATHS: Record<string, PathGroup> = {
    * an oversight from the outside: nine English-only routes in a table where everything else
    * has four languages. Five of them are a decision.
    *
-   * The other four — `/professional-cv`, `/cv-examples`, `/cv-for` and `/blog`, plus their
+   * The other three — `/professional-cv`, `/cv-examples` and `/cv-for`, plus their
    * twenty-five dynamic children — are an open question rather than a decision. They are the
    * long-form editorial content, they are read-and-leave traffic, and their commercial
    * ground is already covered in all four languages by the pages above.
+   *
+   * `/blog` was on that list until French editorial started. Its index is now paired
+   * above; its articles are written per market rather than translated, so they stay
+   * unpaired by design.
    */
   '/refund-policy': {
     en: '/refund-policy',

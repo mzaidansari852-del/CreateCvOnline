@@ -16,11 +16,14 @@
 
 export { default as atsCvGuide } from './ats-cv-guide';
 export { default as commonCvMistakes } from './common-cv-mistakes';
+export { default as cvAlternance } from './cv-alternance';
 export { default as cvExamplesByRole } from './cv-examples-by-role';
 export { default as cvForInternationalJobs } from './cv-for-international-jobs';
 export { default as cvForManagersAndExecutives } from './cv-for-managers-and-executives';
 export { default as cvForMoroccoAndMena } from './cv-for-morocco-and-mena';
 export { default as cvForSoftwareEngineers } from './cv-for-software-engineers';
 export { default as cvForStudentsAndGraduates } from './cv-for-students-and-graduates';
+export { default as cvFrancaisRegles } from './cv-francais-regles';
 export { default as howToWriteAProfessionalCv } from './how-to-write-a-professional-cv';
 export { default as howToWriteAProfessionalSummary } from './how-to-write-a-professional-summary';
+export { default as photoSurCv } from './photo-sur-cv';

@@ -532,6 +532,7 @@ export const FOOTER: Record<Locale, {
       {
         label: 'Ressources',
         links: [
+          { label: 'Conseils CV', href: '/fr/blog' },
           { label: 'Exemples de CV', href: '/fr/exemples-de-cv' },
           { label: 'CV compatible ATS', href: '/fr/cv-ats' },
           { label: 'Questions fréquentes', href: '/fr/faq' },

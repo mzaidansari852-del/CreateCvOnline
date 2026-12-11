@@ -25,3 +25,17 @@ export const regionalDesk: BlogAuthor = {
   role: 'Regional careers editor',
   avatarInitials: 'LF',
 };
+
+/**
+ * The French-language byline.
+ *
+ * A team identity rather than another named persona: a French article signed "Marcus
+ * Reid, Hiring practices editor" puts an English name and an English job title on a page
+ * written for readers in France, which reads as a translated import — which is exactly
+ * what these articles are not.
+ */
+export const redactionFr: BlogAuthor = {
+  name: 'La rédaction CreateCVOnline',
+  role: 'Conseils CV et candidature',
+  avatarInitials: 'CC',
+};

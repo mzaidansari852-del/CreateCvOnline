@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-import { getAllCategories, getAllPosts } from '@/lib/blog';
+import { blogPath, blogRoot, getAllCategories, getAllPosts } from '@/lib/blog';
 import { getAllExampleSlugs } from '@/lib/cv-examples';
 import { getAllProfessionSlugs } from '@/lib/professions';
 import { PREVIEW_LOCALES, PREVIEW_SLUGS } from '@/lib/cv/previews';
@@ -243,22 +243,31 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   }
 
-  // Blog. The only pages with a real, authored modification date.
-  for (const post of getAllPosts()) {
-    entries.push({
-      url: absoluteUrl(`/blog/${post.slug}`),
-      lastModified: new Date(post.updatedAt || post.publishedAt),
-      changeFrequency: 'yearly',
-      priority: 0.65,
-    });
-  }
+  /*
+   * Blog, in every language that has articles — the only pages with a real, authored
+   * modification date.
+   *
+   * Driven by the locale list rather than by `/blog` alone, so a language's articles
+   * reach the sitemap as soon as the first one is written. German and Dutch have none
+   * yet, and their loops produce nothing rather than URLs that would 404.
+   */
+  for (const locale of LOCALES) {
+    for (const post of getAllPosts(locale)) {
+      entries.push({
+        url: absoluteUrl(blogPath(post)),
+        lastModified: new Date(post.updatedAt || post.publishedAt),
+        changeFrequency: 'yearly',
+        priority: 0.65,
+      });
+    }
 
-  for (const category of getAllCategories()) {
-    entries.push({
-      url: absoluteUrl(`/blog?category=${category.slug}`),
-      changeFrequency: 'weekly',
-      priority: 0.4,
-    });
+    for (const category of getAllCategories(locale)) {
+      entries.push({
+        url: absoluteUrl(`${blogRoot(locale)}?category=${category.slug}`),
+        changeFrequency: 'weekly',
+        priority: 0.4,
+      });
+    }
   }
 
   return entries;

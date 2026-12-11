@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import sitemap from '@/app/sitemap';
-import { getAllPosts } from '@/lib/blog';
+import { blogPath, getAllPosts } from '@/lib/blog';
+import { LOCALES } from '@/lib/i18n/locales';
 import { TEMPLATES, TEMPLATE_CATEGORIES } from '@/lib/cv/template-registry';
 import { isPrivatePath, site } from '@/lib/site';
 
@@ -55,10 +56,11 @@ describe('sitemap coverage', () => {
 
 describe('lastmod', () => {
   it('is set on blog posts, where a real editorial date exists', () => {
-    const posts = getAllPosts();
+    // Every language: a French article's publication date is as real as an English one's.
+    const posts = LOCALES.flatMap((locale) => getAllPosts(locale));
     expect(posts.length).toBeGreaterThan(0);
     for (const post of posts) {
-      const entry = byUrl.get(`${site.url}/blog/${post.slug}`);
+      const entry = byUrl.get(`${site.url}${blogPath(post)}`);
       expect(entry?.lastModified, `${post.slug} should carry its own date`).toBeDefined();
       expect(new Date(entry?.lastModified as Date).toISOString()).toBe(
         new Date(post.updatedAt || post.publishedAt).toISOString(),
@@ -67,7 +69,11 @@ describe('lastmod', () => {
   });
 
   it('is absent everywhere else, rather than stamped with the build time', () => {
-    const blogPosts = new Set(getAllPosts().map((post) => `${site.url}/blog/${post.slug}`));
+    const blogPosts = new Set(
+      LOCALES.flatMap((locale) => getAllPosts(locale)).map(
+        (post) => `${site.url}${blogPath(post)}`,
+      ),
+    );
     const stamped = entries
       .filter((entry) => !blogPosts.has(entry.url) && entry.lastModified !== undefined)
       .map((entry) => path(entry.url));

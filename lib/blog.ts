@@ -1,4 +1,5 @@
 import { BLOG_POSTS } from '@/content/blog';
+import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
 import type { BlogBlock, BlogPost } from '@/types/blog';
 
 /**
@@ -99,11 +100,63 @@ const POSTS: BlogPost[] = BLOG_POSTS.map((post) => ({
 }));
 
 const BY_SLUG = new Map(POSTS.map((post) => [post.slug, post]));
-const INDEX_OF = new Map(POSTS.map((post, index) => [post.slug, index]));
+/**
+ * The language an article is written in; absent means English.
+ *
+ * Every listing below is scoped to one language. A French reader on `/fr/blog` seeing an
+ * English article in the list, or offered one as "related reading", is the obvious
+ * failure — but the quieter one is `getAllSlugs()`, which feeds `generateStaticParams`:
+ * unscoped, it would prerender every French article under `/blog/` too, publishing the
+ * whole blog a second time at URLs nothing links to.
+ */
+export function postLocale(post: BlogPost): Locale {
+  return post.locale ?? DEFAULT_LOCALE;
+}
+
+/** Posts grouped by language, each group still newest-first. */
+const BY_LOCALE: Record<Locale, BlogPost[]> = { en: [], fr: [], de: [], nl: [] };
+for (const post of POSTS) BY_LOCALE[postLocale(post)].push(post);
+
+/**
+ * Where each language's blog lives.
+ *
+ * German and Dutch have no articles yet and therefore no routes; the entries are here so
+ * that adding one is a content change rather than a hunt through the components for a
+ * hardcoded `/blog/`. `blogPath()` only ever returns a path for a language that has an
+ * article in it.
+ */
+const BLOG_ROOT: Record<Locale, string> = {
+  en: '/blog',
+  fr: '/fr/blog',
+  de: '/de/blog',
+  nl: '/nl/blog',
+};
+
+/** The index page for one language's blog. */
+export function blogRoot(locale: Locale): string {
+  return BLOG_ROOT[locale];
+}
+
+/**
+ * The address of an article, read off the article itself.
+ *
+ * Cards, related-post lists and structured data all call this rather than writing
+ * `/blog/${slug}`, so a French article cannot be linked at an English URL by a component
+ * that had no idea other languages existed — which is exactly what `PostCard` did before
+ * the blog had more than one.
+ */
+export function blogPath(post: BlogPost): string {
+  return `${BLOG_ROOT[postLocale(post)]}/${post.slug}`;
+}
+
+/** The articles written in one language. Not a copy — callers must not mutate it. */
+function postsIn(locale: Locale): BlogPost[] {
+  return BY_LOCALE[locale];
+}
 
 /** Every article, newest first. Returns a copy, so callers may sort it freely. */
-export function getAllPosts(): BlogPost[] {
-  return [...POSTS];
+export function getAllPosts(locale: Locale = DEFAULT_LOCALE): BlogPost[] {
+  return [...postsIn(locale)];
 }
 
 export function getPost(slug: string): BlogPost | undefined {
@@ -118,11 +171,12 @@ export function getPost(slug: string): BlogPost | undefined {
  */
 export function getScheduledPosts(): BlogPost[] {
   const now = Date.now();
-  return getAllPosts().filter((post) => new Date(post.publishedAt).getTime() > now);
+  // Every language: the admin schedules across the whole blog, not one locale's slice.
+  return POSTS.filter((post) => new Date(post.publishedAt).getTime() > now);
 }
 
-export function getAllSlugs(): string[] {
-  return POSTS.map((post) => post.slug);
+export function getAllSlugs(locale: Locale = DEFAULT_LOCALE): string[] {
+  return postsIn(locale).map((post) => post.slug);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -138,9 +192,9 @@ export interface BlogCategory {
 }
 
 /** Categories in use, most populated first, then alphabetically. */
-export function getAllCategories(): BlogCategory[] {
+export function getAllCategories(locale: Locale = DEFAULT_LOCALE): BlogCategory[] {
   const counts = new Map<string, number>();
-  for (const post of POSTS) {
+  for (const post of postsIn(locale)) {
     counts.set(post.category, (counts.get(post.category) ?? 0) + 1);
   }
 
@@ -150,16 +204,22 @@ export function getAllCategories(): BlogCategory[] {
 }
 
 /** Accepts either the display name ("CV writing") or the slug ("cv-writing"). */
-export function getPostsByCategory(category: string): BlogPost[] {
+export function getPostsByCategory(
+  category: string,
+  locale: Locale = DEFAULT_LOCALE,
+): BlogPost[] {
   const needle = categorySlug(category);
-  return POSTS.filter((post) => categorySlug(post.category) === needle);
+  return postsIn(locale).filter((post) => categorySlug(post.category) === needle);
 }
 
 /** Resolves a `?category=…` value to the canonical display name, if it matches one. */
-export function resolveCategory(value: string | undefined): BlogCategory | undefined {
+export function resolveCategory(
+  value: string | undefined,
+  locale: Locale = DEFAULT_LOCALE,
+): BlogCategory | undefined {
   if (!value) return undefined;
   const needle = categorySlug(value);
-  return getAllCategories().find((category) => category.slug === needle);
+  return getAllCategories(locale).find((category) => category.slug === needle);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -173,7 +233,10 @@ export function resolveCategory(value: string | undefined): BlogCategory | undef
  */
 export function getRelatedPosts(slug: string, limit = 3): BlogPost[] {
   const current = BY_SLUG.get(slug);
-  if (!current) return POSTS.slice(0, limit);
+  if (!current) return postsIn(DEFAULT_LOCALE).slice(0, limit);
+
+  // Related reading stays in the article's own language.
+  const pool = postsIn(postLocale(current));
 
   const picked = new Map<string, BlogPost>();
   const add = (post: BlogPost | undefined) => {
@@ -182,11 +245,11 @@ export function getRelatedPosts(slug: string, limit = 3): BlogPost[] {
   };
 
   for (const related of current.related) add(BY_SLUG.get(related));
-  for (const post of POSTS) if (post.category === current.category) add(post);
+  for (const post of pool) if (post.category === current.category) add(post);
 
   const tags = new Set(current.tags);
-  for (const post of POSTS) if (post.tags.some((tag) => tags.has(tag))) add(post);
-  for (const post of POSTS) add(post);
+  for (const post of pool) if (post.tags.some((tag) => tags.has(tag))) add(post);
+  for (const post of pool) add(post);
 
   return [...picked.values()];
 }
@@ -203,9 +266,12 @@ export interface AdjacentPosts {
  * at the higher index — "previous" means earlier in time, not earlier in the list.
  */
 export function getAdjacentPosts(slug: string): AdjacentPosts {
-  const index = INDEX_OF.get(slug);
-  if (index === undefined) return { previous: undefined, next: undefined };
-  return { previous: POSTS[index + 1], next: POSTS[index - 1] };
+  const current = BY_SLUG.get(slug);
+  if (!current) return { previous: undefined, next: undefined };
+  // Neighbours within the same language: an article's "next" is never in another one.
+  const pool = postsIn(postLocale(current));
+  const index = pool.indexOf(current);
+  return { previous: pool[index + 1], next: pool[index - 1] };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -228,8 +294,17 @@ export function getTableOfContents(post: BlogPost): TocEntry[] {
 }
 
 /** Stable, locale-fixed date formatting — the same string on the server and the client. */
-export function formatPostDate(iso: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
+const DATE_TAG: Record<Locale, string> = {
+  // `en-GB`, not `en`: the latter renders "September 16, 2025" and would silently
+  // restyle the date on all ten existing articles.
+  en: 'en-GB',
+  fr: 'fr-FR',
+  de: 'de-DE',
+  nl: 'nl-NL',
+};
+
+export function formatPostDate(iso: string, locale: Locale = DEFAULT_LOCALE): string {
+  return new Intl.DateTimeFormat(DATE_TAG[locale], {
     day: 'numeric',
     month: 'long',
     year: 'numeric',

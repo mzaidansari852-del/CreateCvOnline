@@ -8,6 +8,7 @@ import { AuthProvider } from '@/components/auth/AuthProvider';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { HtmlLang } from '@/components/layout/HtmlLang';
 import { SkipLink } from '@/components/layout/SkipLink';
+import { SolidarityBanner } from '@/components/layout/SolidarityBanner';
 import { ToastProvider } from '@/components/ui/toast';
 import { CV_DOCUMENT_CSS } from '@/lib/cv/document-css';
 import { rootMetadata } from '@/lib/seo/metadata';
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh bg-white antialiased">
         <HtmlLang />
         <SkipLink />
+        <SolidarityBanner />
 
         <AuthProvider>
           <ToastProvider>{children}</ToastProvider>

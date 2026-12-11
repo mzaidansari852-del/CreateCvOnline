@@ -45,7 +45,7 @@ export const FR_LANDING: Record<string, Landing> = {
     breadcrumb: 'Importer un CV',
     metaTitle: 'Importer un CV — reprenez un PDF ou un Word et modifiez-le',
     metaDescription:
-      'Importez un CV existant et récupérez un document modifiable : postes, dates, puces, formation et compétences. La lecture se fait sur la mise en page, donc un CV en deux colonnes ne revient pas mélangé.',
+      'Importez un CV existant et récupérez un document modifiable : postes, dates, puces, formation et compétences. La lecture suit la mise en page, donc un CV en deux colonnes ne revient pas mélangé.',
     keywords: [
       'importer un cv',
       'convertir un cv pdf',

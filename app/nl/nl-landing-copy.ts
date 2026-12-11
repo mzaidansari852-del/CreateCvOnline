@@ -40,7 +40,7 @@ export const NL_LANDING: Record<string, Landing> = {
     breadcrumb: 'Cv importeren',
     metaTitle: 'Cv importeren — upload een pdf of Word en bewerk verder',
     metaDescription:
-      'Upload een bestaand cv en krijg een bewerkbaar document terug: functies, datums, bullets, opleiding en vaardigheden. Er wordt gelezen vanuit de pagina-indeling, dus een cv met twee kolommen komt niet door elkaar terug.',
+      'Upload een bestaand cv en krijg een bewerkbaar document terug: functies, datums, bullets, opleiding en vaardigheden. We lezen de pagina-indeling, dus twee kolommen komen niet door elkaar.',
     keywords: [
       'cv importeren',
       'cv pdf bewerken',

@@ -19,7 +19,7 @@ import { pageMetadata } from '@/lib/seo/metadata';
 import { howToSchema } from '@/lib/seo/schema';
 
 export const metadata = pageMetadata({
-  title: 'CV With No Work Experience — What to Put on the Page Instead',
+  title: 'CV With No Work Experience — What to Put on It Instead',
   description:
     'A CV with no jobs on it is not an empty CV. What to put in place of an employment history, in what order, and the two mistakes that make an inexperienced CV look worse than it is.',
   path: '/cv-no-experience',

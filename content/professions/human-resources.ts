@@ -5,7 +5,7 @@ const profession: Profession = {
   role: 'HR manager',
   rolePlural: 'HR managers',
   field: 'Finance & operations',
-  metaTitle: 'HR CV: What a Hiring Panel Reads When the Candidate Is One of Them',
+  metaTitle: 'HR CV: What a Hiring Panel Reads When You’re One of Them',
   metaDescription:
     'An HR CV is read by people who screen CVs for a living. Which numbers carry weight, how to show generalist breadth without vagueness, and three weak bullets rewritten.',
   keywords: [

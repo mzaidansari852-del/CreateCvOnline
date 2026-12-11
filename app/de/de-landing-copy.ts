@@ -47,9 +47,9 @@ export const DE_LANDING: Record<string, Landing> = {
   'lebenslauf-importieren': {
     path: '/de/lebenslauf-importieren',
     breadcrumb: 'Lebenslauf importieren',
-    metaTitle: 'Lebenslauf importieren — PDF oder Word hochladen und weiterbearbeiten',
+    metaTitle: 'Lebenslauf importieren — PDF oder Word weiterbearbeiten',
     metaDescription:
-      'Laden Sie einen vorhandenen Lebenslauf hoch und erhalten Sie ein bearbeitbares Dokument: Stationen, Daten, Stichpunkte, Ausbildung und Kenntnisse. Gelesen wird das Seitenlayout, damit ein zweispaltiger Lebenslauf nicht durcheinandergerät.',
+      'Laden Sie einen vorhandenen Lebenslauf hoch und bearbeiten Sie ihn weiter: Stationen, Daten, Stichpunkte, Ausbildung. Gelesen wird das Seitenlayout, damit zwei Spalten nicht durcheinandergeraten.',
     keywords: [
       'lebenslauf importieren',
       'lebenslauf pdf bearbeiten',
@@ -178,7 +178,7 @@ export const DE_LANDING: Record<string, Landing> = {
     breadcrumb: 'Lebenslauf mit KI',
     metaTitle: 'Lebenslauf mit KI — zehn Fragen, nichts erfunden',
     metaDescription:
-      'Eine KI, die Ihren Lebenslauf schreibt, ohne Ihre Erfolge zu erfinden. Beantworten Sie rund zehn Fragen: Sie schreibt Kurzprofil, Stichpunkte und Daten und entfernt jede Zahl, die Sie nicht genannt haben.',
+      'Eine KI, die Ihren Lebenslauf schreibt, ohne Erfolge zu erfinden. Beantworten Sie zehn Fragen: Sie schreibt Kurzprofil, Stichpunkte und Daten und entfernt jede Zahl, die Sie nicht genannt haben.',
     keywords: [
       'lebenslauf mit ki',
       'ki lebenslauf erstellen',

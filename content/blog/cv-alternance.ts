@@ -145,7 +145,7 @@ const post: BlogPost = {
       text: 'Pour partir d’une base propre, les [modèles de CV](/fr/modeles-de-cv) en une colonne conviennent à ce type de candidature, et la page [créer un CV](/fr/creer-un-cv) permet d’en produire une version PDF sans mise en forme à reprendre. Si vous débutez complètement, les conventions générales du marché français sont réunies dans [CV français : les règles](/fr/blog/cv-francais-regles).',
     },
   ],
-  related: ['cv-francais-regles', 'photo-sur-cv'],
+  related: ['cv-sans-experience', 'cv-francais-regles', 'photo-sur-cv'],
 };
 
 export default post;

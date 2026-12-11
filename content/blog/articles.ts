@@ -14,6 +14,7 @@
  * alphabetical so a missing article is obvious at a glance.
  */
 
+export { default as accrocheCv } from './accroche-cv';
 export { default as atsCvGuide } from './ats-cv-guide';
 export { default as commonCvMistakes } from './common-cv-mistakes';
 export { default as cvAlternance } from './cv-alternance';
@@ -24,6 +25,9 @@ export { default as cvForMoroccoAndMena } from './cv-for-morocco-and-mena';
 export { default as cvForSoftwareEngineers } from './cv-for-software-engineers';
 export { default as cvForStudentsAndGraduates } from './cv-for-students-and-graduates';
 export { default as cvFrancaisRegles } from './cv-francais-regles';
+export { default as cvReconversion } from './cv-reconversion';
+export { default as cvSansExperience } from './cv-sans-experience';
 export { default as howToWriteAProfessionalCv } from './how-to-write-a-professional-cv';
 export { default as howToWriteAProfessionalSummary } from './how-to-write-a-professional-summary';
+export { default as lettreDeMotivation } from './lettre-de-motivation';
 export { default as photoSurCv } from './photo-sur-cv';

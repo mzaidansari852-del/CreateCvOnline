@@ -15,7 +15,9 @@
  */
 
 export { default as accrocheCv } from './accroche-cv';
+export { default as anschreiben } from './anschreiben';
 export { default as atsCvGuide } from './ats-cv-guide';
+export { default as ausbildungBewerbung } from './ausbildung-bewerbung';
 export { default as bewerbungsfoto } from './bewerbungsfoto';
 export { default as commonCvMistakes } from './common-cv-mistakes';
 export { default as cvAlternance } from './cv-alternance';
@@ -30,6 +32,7 @@ export { default as cvReconversion } from './cv-reconversion';
 export { default as cvSansExperience } from './cv-sans-experience';
 export { default as howToWriteAProfessionalCv } from './how-to-write-a-professional-cv';
 export { default as howToWriteAProfessionalSummary } from './how-to-write-a-professional-summary';
+export { default as kurzprofilLebenslauf } from './kurzprofil-lebenslauf';
 export { default as lebenslaufAufbau } from './lebenslauf-aufbau';
 export { default as lettreDeMotivation } from './lettre-de-motivation';
 export { default as lueckenImLebenslauf } from './luecken-im-lebenslauf';

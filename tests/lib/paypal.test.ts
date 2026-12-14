@@ -13,6 +13,7 @@ import {
   decidePayPalCaptureCompleted,
   decidePayPalRefund,
   paypalCaptureMatchesPlan,
+  paypalLandingPage,
   readPayPalRefundCaptureId,
   paypalGateway,
   readPayPalCustomId,
@@ -407,5 +408,15 @@ describe('readPayPalRefundCaptureId', () => {
     expect(
       readPayPalRefundCaptureId({ links: [{ rel: 'up', href: 'https://example.com/elsewhere' }] }),
     ).toBeNull();
+  });
+});
+
+describe('paypalLandingPage', () => {
+  it('opens the card form for "Pay with card", so no PayPal account is needed', () => {
+    expect(paypalLandingPage('card')).toBe('GUEST_CHECKOUT');
+  });
+
+  it('opens the PayPal login for "Pay with PayPal"', () => {
+    expect(paypalLandingPage('paypal')).toBe('LOGIN');
   });
 });

@@ -13,7 +13,11 @@ import { planIdSchema } from '@/types/user';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const bodySchema = z.object({ planId: planIdSchema });
+const bodySchema = z.object({
+  planId: planIdSchema,
+  /** Which checkout button was pressed: PayPal's card form, or its account login. */
+  method: z.enum(['card', 'paypal']).optional(),
+});
 
 /**
  * Starts a PayPal order.
@@ -24,7 +28,7 @@ const bodySchema = z.object({ planId: planIdSchema });
 export const POST = authedRoute(
   { scope: 'paypal-create', rateLimit: { max: 12, windowSeconds: 60 } },
   async ({ request, profile }) => {
-    const { planId } = await readJson(request, bodySchema);
+    const { planId, method } = await readJson(request, bodySchema);
 
     if (!isPurchasablePlan(planId)) {
       return apiError(400, 'invalid-plan', 'That plan cannot be purchased.');
@@ -49,6 +53,7 @@ export const POST = authedRoute(
         amount,
         returnUrl: absoluteUrl(`/payment/success?plan=${planId}`),
         cancelUrl: absoluteUrl(`/payment/cancel?plan=${planId}`),
+        paypalStart: method ?? 'card',
       });
 
       await recordOrderCreated({

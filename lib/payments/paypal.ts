@@ -240,10 +240,30 @@ function readOrder(order: PayPalOrder): CaptureResult {
 /* Gateway                                                                     */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * The page PayPal opens on, from the button the customer pressed.
+ *
+ * `GUEST_CHECKOUT` opens PayPal's card form, so a customer without a PayPal account can pay
+ * by debit or credit card as a guest (those with an account can still log in from it).
+ * It requires "PayPal account optional" to be On in the business account (Account
+ * Settings → Website payments → Website preferences), and depends on the buyer's and the
+ * seller's country. `LOGIN` opens the PayPal account login.
+ */
+export function paypalLandingPage(start: 'card' | 'paypal'): 'GUEST_CHECKOUT' | 'LOGIN' {
+  return start === 'paypal' ? 'LOGIN' : 'GUEST_CHECKOUT';
+}
+
 export const paypalGateway: PaymentGateway = {
   id: 'paypal',
 
-  async createOrder({ planId, userId, amount, returnUrl, cancelUrl }): Promise<CheckoutOrder> {
+  async createOrder({
+    planId,
+    userId,
+    amount,
+    returnUrl,
+    cancelUrl,
+    paypalStart = 'card',
+  }): Promise<CheckoutOrder> {
     if (!isPurchasablePlan(planId)) {
       throw new PayPalError(400, `Plan "${planId}" is not available for purchase.`);
     }
@@ -283,14 +303,7 @@ export const paypalGateway: PaymentGateway = {
               brand_name: publicEnv.siteName,
               user_action: 'PAY_NOW',
               shipping_preference: 'NO_SHIPPING',
-              /*
-               * Opens PayPal's card form first, so a customer without a PayPal account can
-               * pay by debit or credit card as a guest. Those with an account can still log
-               * in from the same page. Requires "PayPal account optional" to be On in the
-               * business account (Account Settings → Website payments → Website preferences),
-               * and the card option depends on the buyer's and the seller's country.
-               */
-              landing_page: 'GUEST_CHECKOUT',
+              landing_page: paypalLandingPage(paypalStart),
               return_url: returnUrl,
               cancel_url: cancelUrl,
             },

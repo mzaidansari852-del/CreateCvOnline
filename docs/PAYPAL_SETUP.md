@@ -113,9 +113,10 @@ sequential and happens in the browser, and the webhook is the backstop.
 
 ### Card payments without a PayPal account
 
-The checkout opens PayPal's **card form first** (`landing_page: 'GUEST_CHECKOUT'` in
-`lib/payments/paypal.ts`), so customers can pay by debit or credit card as guests. Those with
-a PayPal account can still log in from the same page. For the card form to appear:
+The checkout shows two buttons. **Pay with card** opens PayPal's card form
+(`landing_page: 'GUEST_CHECKOUT'`), so customers can pay by debit or credit card as guests;
+**Pay with PayPal** opens the PayPal login (`'LOGIN'`). See `paypalLandingPage` in
+`lib/payments/paypal.ts`. For the card form to appear:
 
 - In the PayPal **business** account: **Account Settings → Website payments → Website
   preferences → PayPal account optional: On**.

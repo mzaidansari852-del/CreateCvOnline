@@ -23,9 +23,16 @@ import type { PlanId } from '@/types/user';
  * in `lib/plans.ts` server-side. A tampered client can at worst ask for a different plan;
  * it cannot change what that plan costs.
  *
+ * Two buttons, one order flow: "Pay with card" opens PayPal's card form, so a customer
+ * without a PayPal account can pay as a guest; "Pay with PayPal" opens the PayPal login.
+ * Only the page PayPal opens on differs (`method`, sent to the server); the order, the
+ * price and the capture are the same.
+ *
  * The redirect uses `window.location.assign` rather than the Next router on purpose:
  * PayPal is a different origin, and a client-side navigation would be a no-op.
  */
+
+type PayMethod = 'card' | 'paypal';
 
 interface CreateOrderResponse {
   orderId?: string;
@@ -61,13 +68,14 @@ export function PayPalCheckoutButton({
 }) {
   const router = useRouter();
   const copy = useCopy();
-  const [pending, setPending] = useState(false);
+  /** Which button is waiting, so only that one shows the spinner. */
+  const [pending, setPending] = useState<PayMethod | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** PayPal's machine-readable cause plus its support reference, when it gave one. */
   const [diagnostic, setDiagnostic] = useState<string | null>(null);
 
-  const start = useCallback(async () => {
-    setPending(true);
+  const start = useCallback(async (method: PayMethod) => {
+    setPending(method);
     setError(null);
     setDiagnostic(null);
     // Tagged with the gateway now that two of them are live: an untagged `checkout_started`
@@ -78,7 +86,7 @@ export function PayPalCheckoutButton({
       const response = await fetch('/api/payments/paypal/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planId }),
+        body: JSON.stringify({ planId, method }),
       });
 
       const payload = (await response.json().catch(() => null)) as CreateOrderResponse | null;
@@ -105,7 +113,7 @@ export function PayPalCheckoutButton({
             .filter(Boolean)
             .join(' · ') || null,
         );
-        setPending(false);
+        setPending(null);
         return;
       }
 
@@ -114,7 +122,7 @@ export function PayPalCheckoutButton({
         // The order exists but PayPal did not return a usable approval link. Saying so is
         // better than sending the payer somewhere unexpected.
         setError(copy.checkout.paypalNoApproveUrl(site.supportEmail));
-        setPending(false);
+        setPending(null);
         return;
       }
 
@@ -122,14 +130,34 @@ export function PayPalCheckoutButton({
       window.location.assign(approveUrl);
     } catch {
       setError(copy.checkout.offline);
-      setPending(false);
+      setPending(null);
     }
   }, [copy, planId, router]);
 
   return (
     <div className="flex flex-col gap-3">
-      <Button onClick={start} loading={pending} size="lg" fullWidth data-testid="checkout-submit">
-        {pending ? copy.checkout.redirectingToPaypal : copy.checkout.continueToPaypal(priceLabel)}
+      <Button
+        onClick={() => start('card')}
+        loading={pending === 'card'}
+        disabled={pending !== null}
+        size="lg"
+        fullWidth
+        data-testid="checkout-submit"
+      >
+        {pending === 'card'
+          ? copy.checkout.redirectingToPaypal
+          : copy.checkout.payWithCard(priceLabel)}
+      </Button>
+      <Button
+        onClick={() => start('paypal')}
+        loading={pending === 'paypal'}
+        disabled={pending !== null}
+        variant="outline"
+        size="lg"
+        fullWidth
+        data-testid="checkout-submit-paypal"
+      >
+        {pending === 'paypal' ? copy.checkout.redirectingToPaypal : copy.checkout.payWithPaypal}
       </Button>
 
       {error ? (

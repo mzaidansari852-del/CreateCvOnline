@@ -100,6 +100,12 @@ export interface PaymentGateway {
     amount: string;
     returnUrl: string;
     cancelUrl: string;
+    /**
+     * PayPal only: which page PayPal opens on — its card form (`card`, the default) or its
+     * account login (`paypal`). The customer picks it with the two checkout buttons. Other
+     * gateways ignore it.
+     */
+    paypalStart?: 'card' | 'paypal';
   }): Promise<CheckoutOrder>;
   /** Captures and *verifies* an order. Never trust the browser's word that it succeeded. */
   captureOrder(orderId: string): Promise<CaptureResult>;

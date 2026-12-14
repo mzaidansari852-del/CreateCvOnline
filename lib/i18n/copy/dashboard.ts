@@ -519,7 +519,8 @@ export interface DashboardCopy {
     /* --------------------------------------------------- PayPal, before it opens */
     /** Sits beside the PayPal and card marks under the pay button. */
     securedBy: string;
-    continueToPaypal: (priceLabel: string) => string;
+    payWithCard: (priceLabel: string) => string;
+    payWithPaypal: string;
     redirectingToPaypal: string;
     paypalNote: (planName: string) => string;
     paypalStartFailed: string;
@@ -1137,10 +1138,11 @@ const EN: DashboardCopy = {
     methodCardHint: 'Visa, Mastercard or American Express',
     methodPaypalHint: 'No PayPal account needed',
     securedBy: 'Secure payment by',
-    continueToPaypal: (priceLabel) => `Pay with card or PayPal — ${priceLabel}`,
+    payWithCard: (priceLabel) => `Pay with card — ${priceLabel}`,
+    payWithPaypal: 'Pay with PayPal',
     redirectingToPaypal: 'Taking you to PayPal…',
     paypalNote: (planName) =>
-      `No PayPal account needed: pay by card on PayPal’s secure page, then come straight back. ${planName} unlocks once it is confirmed.`,
+      `No PayPal account needed to pay by card. Both open PayPal’s secure page, then bring you straight back. ${planName} unlocks once it is confirmed.`,
     paypalStartFailed: 'PayPal could not start this payment. Please try again in a moment.',
     paypalNoApproveUrl: (email) =>
       `The order was created but PayPal did not return a checkout link. Nothing has been charged — please try again, or contact ${email} if it keeps happening.`,
@@ -1773,10 +1775,11 @@ const FR: DashboardCopy = {
     methodCardHint: 'Visa, Mastercard ou American Express',
     methodPaypalHint: 'Sans compte PayPal',
     securedBy: 'Paiement sécurisé par',
-    continueToPaypal: (priceLabel) => `Payer par carte ou PayPal — ${priceLabel}`,
+    payWithCard: (priceLabel) => `Payer par carte — ${priceLabel}`,
+    payWithPaypal: 'Payer avec PayPal',
     redirectingToPaypal: 'Redirection vers PayPal…',
     paypalNote: (planName) =>
-      `Aucun compte PayPal nécessaire : payez par carte sur la page sécurisée de PayPal, puis revenez ici. ${planName} est activé dès la confirmation.`,
+      `Aucun compte PayPal nécessaire pour payer par carte. Les deux options ouvrent la page sécurisée de PayPal, puis vous revenez ici. ${planName} est activé dès la confirmation.`,
     paypalStartFailed: 'PayPal n’a pas pu démarrer ce paiement. Réessayez dans un instant.',
     paypalNoApproveUrl: (email) =>
       `La commande a bien été créée, mais PayPal n’a renvoyé aucun lien de paiement. Rien n’a été débité — réessayez, ou écrivez à ${email} si cela se reproduit.`,
@@ -2402,10 +2405,11 @@ const DE: DashboardCopy = {
     methodCardHint: 'Visa, Mastercard oder American Express',
     methodPaypalHint: 'Ohne PayPal-Konto möglich',
     securedBy: 'Sichere Zahlung über',
-    continueToPaypal: (priceLabel) => `Mit Karte oder PayPal zahlen — ${priceLabel}`,
+    payWithCard: (priceLabel) => `Mit Karte zahlen — ${priceLabel}`,
+    payWithPaypal: 'Mit PayPal zahlen',
     redirectingToPaypal: 'Sie werden zu PayPal weitergeleitet…',
     paypalNote: (planName) =>
-      `Kein PayPal-Konto nötig: Zahlen Sie per Karte auf der sicheren PayPal-Seite und kommen Sie direkt zurück. ${planName} wird nach der Bestätigung freigeschaltet.`,
+      `Für die Kartenzahlung ist kein PayPal-Konto nötig. Beide Optionen öffnen die sichere PayPal-Seite und bringen Sie direkt zurück. ${planName} wird nach der Bestätigung freigeschaltet.`,
     paypalStartFailed:
       'PayPal konnte diese Zahlung nicht starten. Bitte versuchen Sie es gleich noch einmal.',
     paypalNoApproveUrl: (email) =>
@@ -3040,10 +3044,11 @@ const NL: DashboardCopy = {
     methodCardHint: 'Visa, Mastercard of American Express',
     methodPaypalHint: 'Geen PayPal-account nodig',
     securedBy: 'Veilig betalen via',
-    continueToPaypal: (priceLabel) => `Betalen met kaart of PayPal — ${priceLabel}`,
+    payWithCard: (priceLabel) => `Betalen met kaart — ${priceLabel}`,
+    payWithPaypal: 'Betalen met PayPal',
     redirectingToPaypal: 'U wordt doorgestuurd naar PayPal…',
     paypalNote: (planName) =>
-      `Geen PayPal-account nodig: betaal met uw kaart op de beveiligde pagina van PayPal en kom meteen terug. ${planName} wordt vrijgegeven zodra de betaling bevestigd is.`,
+      `Voor betalen met kaart is geen PayPal-account nodig. Beide openen de beveiligde pagina van PayPal en brengen u meteen terug. ${planName} wordt vrijgegeven zodra de betaling bevestigd is.`,
     paypalStartFailed: 'PayPal kon deze betaling niet starten. Probeer het zo meteen opnieuw.',
     paypalNoApproveUrl: (email) =>
       `De bestelling is aangemaakt, maar PayPal gaf geen betaallink terug. Er is niets afgeschreven — probeer het opnieuw, of mail ${email} als het blijft gebeuren.`,

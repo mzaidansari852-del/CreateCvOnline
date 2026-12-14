@@ -87,3 +87,35 @@ describe('Content Security Policy', () => {
     expect(directive('base-uri')).toBe("'self'");
   });
 });
+
+/*
+ * The one exception: PayPal's own buttons on the checkout page. The grant must exist there
+ * — without `frame-src` the card form opens as an empty box — and nowhere else.
+ */
+describe('Content Security Policy on the checkout page', () => {
+  it('allows PayPal script, frames, API calls and images on /payment/checkout', async () => {
+    const { checkoutCsp } = await import('../../next.config');
+    const get = (name: string) =>
+      checkoutCsp.split('; ').find((d) => d.startsWith(`${name} `)) ?? '';
+    for (const name of ['script-src', 'frame-src', 'connect-src', 'img-src']) {
+      expect(get(name)).toContain('https://*.paypal.com');
+    }
+    expect(get('frame-ancestors')).toBe("frame-ancestors 'none'");
+    expect(get('form-action')).toBe("form-action 'self'");
+  });
+
+  it('applies that policy to the checkout route only, after the site-wide one', async () => {
+    const { default: config, checkoutCsp, csp } = await import('../../next.config');
+    const rules = (await config.headers!()) as {
+      source: string;
+      headers: { key: string; value: string }[];
+    }[];
+    const withCsp = rules.filter((rule) =>
+      rule.headers.some((header) => header.key === 'Content-Security-Policy'),
+    );
+    expect(withCsp.map((rule) => rule.source)).toEqual(['/:path*', '/payment/checkout']);
+    expect(withCsp[0]!.headers.find((h) => h.key === 'Content-Security-Policy')!.value).toBe(csp);
+    expect(withCsp[1]!.headers[0]!.value).toBe(checkoutCsp);
+    expect(csp).not.toContain('paypal');
+  });
+});

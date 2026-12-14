@@ -448,12 +448,10 @@ describe('redirects', () => {
     // A redirect whose source is also a real route silently deletes that page from the
     // site — which is how `/resume-templates` was briefly a 308 to `/templates` instead
     // of the SEO landing page it is meant to be.
-    const config = readFileSync(join(root, 'next.config.ts'), 'utf8');
-    const sources = [...config.matchAll(/source:\s*'([^']+)'/g)]
-      .map((match) => match[1])
-      .filter((value): value is string => Boolean(value))
-      // `headers()` entries use the same key but are not redirects.
-      .filter((value) => !value.includes(':path*'));
+    // Read the redirects themselves: `headers()` entries use the same `source` key, so
+    // scanning the file's text mistook the checkout's own CSP rule for a redirect.
+    const { default: config } = await import('../../next.config');
+    const sources = (await config.redirects!()).map((redirect) => redirect.source);
 
     for (const source of sources) {
       const marketing = join(root, 'app', '(marketing)', source.slice(1), 'page.tsx');

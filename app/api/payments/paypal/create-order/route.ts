@@ -15,8 +15,11 @@ export const dynamic = 'force-dynamic';
 
 const bodySchema = z.object({
   planId: planIdSchema,
-  /** Which checkout button was pressed: PayPal's card form, or its account login. */
-  method: z.enum(['card', 'paypal']).optional(),
+  /**
+   * Which checkout button was pressed: PayPal's card form or its login (both redirects), or
+   * one of PayPal's own buttons on the checkout page (`buttons`).
+   */
+  method: z.enum(['card', 'paypal', 'buttons']).optional(),
 });
 
 /**

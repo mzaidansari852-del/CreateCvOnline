@@ -97,9 +97,30 @@ return and the plan is granted there. What you lose is the safety net for everyt
 does not go through a browser — a tab closed mid-redirect, a payment that settles
 asynchronously, and any refund issued later from the PayPal dashboard.
 
+What the webhook does with each event:
+
+- **`PAYMENT.CAPTURE.COMPLETED`** grants the plan if the amount matches **the price on that
+  order** (so sales made during an `/admin/offers` discount are accepted), and leaves an
+  order that is already `completed` alone.
+- **`PAYMENT.CAPTURE.REFUNDED` / `REVERSED`** marks the payment refunded **and takes the
+  plan back** (through `refundPayment`, the same as Polar), but only for a full refund or a
+  reversal, and only if that payment is still the one the plan came from. A partial refund
+  changes nothing and is only logged.
+
 Note the difference from Polar here. Polar's webhook is the *authoritative* grant and the
 browser's verify call is the impatient shortcut. PayPal's is the reverse: the capture is
 sequential and happens in the browser, and the webhook is the backstop.
+
+### Card payments without a PayPal account
+
+The checkout opens PayPal's **card form first** (`landing_page: 'GUEST_CHECKOUT'` in
+`lib/payments/paypal.ts`), so customers can pay by debit or credit card as guests. Those with
+a PayPal account can still log in from the same page. For the card form to appear:
+
+- In the PayPal **business** account: **Account Settings → Website payments → Website
+  preferences → PayPal account optional: On**.
+- The buyer's country and the business account's country must both support guest card
+  payments. Where they do not, PayPal shows only its login.
 
 ## 5. Test the whole flow in sandbox
 

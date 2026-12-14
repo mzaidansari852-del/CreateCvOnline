@@ -127,6 +127,10 @@ export {
 } from './polar';
 
 export {
+  decidePayPalCaptureCompleted,
+  decidePayPalRefund,
+  fetchPayPalCapture,
+  readPayPalRefundCaptureId,
   paypalCaptureMatchesAmount,
   paypalCaptureMatchesPlan,
   readPayPalCustomId,

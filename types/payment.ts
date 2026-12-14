@@ -101,11 +101,13 @@ export interface PaymentGateway {
     returnUrl: string;
     cancelUrl: string;
     /**
-     * PayPal only: which page PayPal opens on — its card form (`card`, the default) or its
-     * account login (`paypal`). The customer picks it with the two checkout buttons. Other
-     * gateways ignore it.
+     * PayPal only, ignored by other gateways. How the customer pays:
+     *  - `card` (default): redirect to PayPal, opening on its card form;
+     *  - `paypal`: redirect to PayPal, opening on its account login;
+     *  - `buttons`: PayPal's own buttons on our checkout page (JavaScript SDK). The card
+     *    form opens in the page and nothing redirects, so the order carries no return URLs.
      */
-    paypalStart?: 'card' | 'paypal';
+    paypalStart?: 'card' | 'paypal' | 'buttons';
   }): Promise<CheckoutOrder>;
   /** Captures and *verifies* an order. Never trust the browser's word that it succeeded. */
   captureOrder(orderId: string): Promise<CaptureResult>;

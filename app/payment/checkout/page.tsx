@@ -14,7 +14,7 @@ import { planHighlights, planTagline } from '@/lib/i18n/copy/content';
 import { LOCALE_COOKIE, resolveLocale } from '@/lib/i18n/resolve';
 import { availableGateways } from '@/lib/payments';
 import { readLaunchOffer } from '@/lib/db/offers';
-import { publicEnv } from '@/lib/env';
+import { publicEnv, serverEnv } from '@/lib/env';
 import { formatDateTime } from '@/lib/cv/format';
 import { PLANS, applyOffer, getPlan, isPurchasablePlan, listPrice } from '@/lib/plans';
 import { privateMetadata } from '@/lib/seo/metadata';
@@ -100,6 +100,15 @@ export default async function CheckoutPage(props: { searchParams: Promise<Search
    * and shows the "no payment provider" notice instead.
    */
   const gateways = availableGateways();
+  /*
+   * PayPal's public client id, so the checkout can show PayPal's own card button (its card
+   * form opens in the page). Not a secret: PayPal's SDK puts it in the page by design. The
+   * secret never leaves the server.
+   */
+  const paypalClientId = serverEnv().paypal?.clientId;
+  const paypalSdk = paypalClientId
+    ? { clientId: paypalClientId, currency: publicEnv.storeCurrency }
+    : undefined;
 
   // Someone who already owns Lifetime has nothing to buy; someone on Pro can still move
   // up to Lifetime, so only the strictly-pointless purchase is blocked.
@@ -272,6 +281,7 @@ export default async function CheckoutPage(props: { searchParams: Promise<Search
             priceLabel={priceLabel}
             defaultMethod={gateways[0] === 'paypal' ? 'paypal' : 'polar'}
             summary={summary}
+            paypalSdk={paypalSdk}
           />
         ) : (
           /*
@@ -282,7 +292,12 @@ export default async function CheckoutPage(props: { searchParams: Promise<Search
           <div className="flex flex-col gap-4">
             {summary}
             {gateways[0] === 'paypal' ? (
-              <PayPalCheckoutButton planId={planId} planName={plan.name} priceLabel={priceLabel} />
+              <PayPalCheckoutButton
+                planId={planId}
+                planName={plan.name}
+                priceLabel={priceLabel}
+                sdk={paypalSdk}
+              />
             ) : (
               <PolarCheckoutButton planId={planId} planName={plan.name} priceLabel={priceLabel} />
             )}

@@ -521,6 +521,7 @@ export interface DashboardCopy {
     securedBy: string;
     payWithCard: (priceLabel: string) => string;
     payWithPaypal: string;
+    loadingPaypal: string;
     redirectingToPaypal: string;
     paypalNote: (planName: string) => string;
     paypalStartFailed: string;
@@ -1140,6 +1141,7 @@ const EN: DashboardCopy = {
     securedBy: 'Secure payment by',
     payWithCard: (priceLabel) => `Pay with card — ${priceLabel}`,
     payWithPaypal: 'Pay with PayPal',
+    loadingPaypal: 'Loading secure payment options…',
     redirectingToPaypal: 'Taking you to PayPal…',
     paypalNote: (planName) =>
       `No PayPal account needed to pay by card. Both open PayPal’s secure page, then bring you straight back. ${planName} unlocks once it is confirmed.`,
@@ -1777,6 +1779,7 @@ const FR: DashboardCopy = {
     securedBy: 'Paiement sécurisé par',
     payWithCard: (priceLabel) => `Payer par carte — ${priceLabel}`,
     payWithPaypal: 'Payer avec PayPal',
+    loadingPaypal: 'Chargement des options de paiement sécurisé…',
     redirectingToPaypal: 'Redirection vers PayPal…',
     paypalNote: (planName) =>
       `Aucun compte PayPal nécessaire pour payer par carte. Les deux options ouvrent la page sécurisée de PayPal, puis vous revenez ici. ${planName} est activé dès la confirmation.`,
@@ -2407,6 +2410,7 @@ const DE: DashboardCopy = {
     securedBy: 'Sichere Zahlung über',
     payWithCard: (priceLabel) => `Mit Karte zahlen — ${priceLabel}`,
     payWithPaypal: 'Mit PayPal zahlen',
+    loadingPaypal: 'Sichere Zahlungsoptionen werden geladen…',
     redirectingToPaypal: 'Sie werden zu PayPal weitergeleitet…',
     paypalNote: (planName) =>
       `Für die Kartenzahlung ist kein PayPal-Konto nötig. Beide Optionen öffnen die sichere PayPal-Seite und bringen Sie direkt zurück. ${planName} wird nach der Bestätigung freigeschaltet.`,
@@ -3046,6 +3050,7 @@ const NL: DashboardCopy = {
     securedBy: 'Veilig betalen via',
     payWithCard: (priceLabel) => `Betalen met kaart — ${priceLabel}`,
     payWithPaypal: 'Betalen met PayPal',
+    loadingPaypal: 'Veilige betaalopties worden geladen…',
     redirectingToPaypal: 'U wordt doorgestuurd naar PayPal…',
     paypalNote: (planName) =>
       `Voor betalen met kaart is geen PayPal-account nodig. Beide openen de beveiligde pagina van PayPal en brengen u meteen terug. ${planName} wordt vrijgegeven zodra de betaling bevestigd is.`,

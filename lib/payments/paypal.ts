@@ -253,6 +253,46 @@ export function paypalLandingPage(start: 'card' | 'paypal'): 'GUEST_CHECKOUT' | 
   return start === 'paypal' ? 'LOGIN' : 'GUEST_CHECKOUT';
 }
 
+/**
+ * The part of the order body that depends on how the customer pays.
+ *
+ * For PayPal's own buttons on our page (`buttons`) the order must not name a payment
+ * source: the button the customer presses — card or PayPal — decides it, and an order
+ * pinned to `payment_source.paypal` cannot be paid through the card button. There is no
+ * redirect, so no return URLs either; the page sends the customer to `/payment/success`
+ * itself once PayPal approves. `application_context` is the place the SDK flow still reads
+ * the brand name and the no-shipping preference from.
+ */
+export function paypalOrderExperience(
+  start: 'card' | 'paypal' | 'buttons',
+  returnUrl: string,
+  cancelUrl: string,
+): Record<string, unknown> {
+  if (start === 'buttons') {
+    return {
+      application_context: {
+        brand_name: publicEnv.siteName,
+        shipping_preference: 'NO_SHIPPING',
+        user_action: 'PAY_NOW',
+      },
+    };
+  }
+  return {
+    payment_source: {
+      paypal: {
+        experience_context: {
+          brand_name: publicEnv.siteName,
+          user_action: 'PAY_NOW',
+          shipping_preference: 'NO_SHIPPING',
+          landing_page: paypalLandingPage(start),
+          return_url: returnUrl,
+          cancel_url: cancelUrl,
+        },
+      },
+    },
+  };
+}
+
 export const paypalGateway: PaymentGateway = {
   id: 'paypal',
 
@@ -297,18 +337,7 @@ export const paypalGateway: PaymentGateway = {
             amount: { currency_code: currency, value: charge.toFixed(2) },
           },
         ],
-        payment_source: {
-          paypal: {
-            experience_context: {
-              brand_name: publicEnv.siteName,
-              user_action: 'PAY_NOW',
-              shipping_preference: 'NO_SHIPPING',
-              landing_page: paypalLandingPage(paypalStart),
-              return_url: returnUrl,
-              cancel_url: cancelUrl,
-            },
-          },
-        },
+        ...paypalOrderExperience(paypalStart, returnUrl, cancelUrl),
       },
     });
 

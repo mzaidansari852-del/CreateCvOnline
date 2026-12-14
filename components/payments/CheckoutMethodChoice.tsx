@@ -115,6 +115,7 @@ export function CheckoutMethodChoice({
   priceLabel,
   defaultMethod,
   summary,
+  paypalSdk,
 }: {
   planId: PlanId;
   planName: string;
@@ -129,6 +130,8 @@ export function CheckoutMethodChoice({
    * question, and has to look back up.
    */
   summary: React.ReactNode;
+  /** Passed through to `PayPalCheckoutButton` to show PayPal's own buttons. */
+  paypalSdk?: { clientId: string; currency: string };
 }) {
   const copy = useCopy();
   const [method, setMethod] = useState<CheckoutMethod>(defaultMethod);
@@ -171,7 +174,12 @@ export function CheckoutMethodChoice({
         <PolarCheckoutButton planId={planId} planName={planName} priceLabel={priceLabel} />
       </div>
       <div hidden={method !== 'paypal'}>
-        <PayPalCheckoutButton planId={planId} planName={planName} priceLabel={priceLabel} />
+        <PayPalCheckoutButton
+          planId={planId}
+          planName={planName}
+          priceLabel={priceLabel}
+          sdk={paypalSdk}
+        />
       </div>
     </div>
   );

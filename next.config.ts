@@ -35,7 +35,7 @@ import type { NextConfig } from 'next';
  * performance goals of the marketing site. Moving to a nonce-based policy means opting
  * every page into dynamic rendering, which is a trade this site has not made.
  */
-const csp = [
+export const csp = [
   `default-src 'self'`,
   `base-uri 'self'`,
   `object-src 'none'`,
@@ -51,6 +51,35 @@ const csp = [
   `manifest-src 'self'`,
   `upgrade-insecure-requests`,
 ].join('; ');
+
+/**
+ * The checkout page, and only the checkout page, also allows PayPal.
+ *
+ * The redirect checkout loaded nothing of PayPal's, which is what the section above
+ * describes. The checkout now also shows PayPal's own buttons (its JavaScript SDK), so that
+ * "Pay with card" opens PayPal's card form inside the page instead of a PayPal page where
+ * the card option sits in a drop-down. That needs PayPal's script, frames and API calls —
+ * on `/payment/checkout`. Every other route keeps the policy above, with no payment origin
+ * at all, so the grant cannot quietly spread to pages that never take a payment.
+ *
+ * Origins as PayPal documents them for its JavaScript SDK. `*.paypal.com` covers
+ * `www.paypal.com` (script, card-form frame) and `www.sandbox.paypal.com`;
+ * `*.paypalobjects.com` serves its images and some assets.
+ */
+export const PAYPAL_CHECKOUT_ORIGINS: Record<string, string> = {
+  'script-src': 'https://*.paypal.com https://*.paypalobjects.com',
+  'frame-src': 'https://*.paypal.com',
+  'connect-src': 'https://*.paypal.com https://*.paypalobjects.com',
+  'img-src': 'https://*.paypal.com https://*.paypalobjects.com',
+};
+
+export const checkoutCsp = csp
+  .split('; ')
+  .map((directive) => {
+    const extra = PAYPAL_CHECKOUT_ORIGINS[directive.split(' ')[0] ?? ''];
+    return extra ? `${directive} ${extra}` : directive;
+  })
+  .join('; ');
 
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: csp },
@@ -112,6 +141,11 @@ const nextConfig: NextConfig = {
       {
         source: '/:path*',
         headers: securityHeaders,
+      },
+      {
+        // Must come after the rule above: for the same header key, the later rule wins.
+        source: '/payment/checkout',
+        headers: [{ key: 'Content-Security-Policy', value: checkoutCsp }],
       },
       {
         // Static template thumbnails are immutable and content-addressed by slug.

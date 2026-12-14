@@ -311,3 +311,19 @@
     min-height: auto !important;
   }
 }
+
+/*
+ * Android app (Trusted Web Activity): nothing is sold inside the app, per Google Play's
+ * payments policy. See lib/app-shell.ts. Hides every link to a pricing or checkout page,
+ * in all four languages, plus anything marked `data-app-hide` (the dashboard upgrade card).
+ */
+html[data-app-shell='android'] [data-app-hide],
+html[data-app-shell='android'] a[href='/pricing'],
+html[data-app-shell='android'] a[href^='/pricing?'],
+html[data-app-shell='android'] a[href^='/pricing#'],
+html[data-app-shell='android'] a[href^='/fr/tarifs'],
+html[data-app-shell='android'] a[href^='/de/preise'],
+html[data-app-shell='android'] a[href^='/nl/prijzen'],
+html[data-app-shell='android'] a[href^='/payment'] {
+  display: none !important;
+}

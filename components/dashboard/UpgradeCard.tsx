@@ -69,6 +69,7 @@ export async function UpgradeCard({
 
   return (
     <div
+      data-app-hide
       className={cn(
         'overflow-hidden rounded-xl border border-brand-200 bg-gradient-to-br from-brand-50 to-white p-5',
         className,

@@ -1,5 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
+import {
+  APP_SHELL_COOKIE,
+  APP_SHELL_COOKIE_MAX_AGE,
+  APP_SHELL_HOME,
+  APP_SHELL_PARAM,
+  APP_SHELL_VALUE,
+  isPurchaseApi,
+  isPurchasePage,
+} from '@/lib/app-shell';
 import { resolveNextUrl } from '@/lib/auth/next-path';
 import { SESSION_COOKIE } from '@/lib/auth/session';
 import { alternatesFor, localeOf, normalisePath } from '@/lib/i18n/locales';
@@ -40,9 +49,51 @@ const AUTH_PAGES = ['/login', '/register', '/forgot-password'];
  */
 const CATEGORY_SLUGS = new Set(['modern', 'corporate', 'creative', 'technology', 'classic', 'ats']);
 
+/** Remembers that this browser session is the Android app. See `lib/app-shell.ts`. */
+function withAppShellCookie(response: NextResponse, launchedFromApp: boolean): NextResponse {
+  if (launchedFromApp) {
+    response.cookies.set(APP_SHELL_COOKIE, APP_SHELL_VALUE, {
+      maxAge: APP_SHELL_COOKIE_MAX_AGE,
+      path: '/',
+      sameSite: 'lax',
+      httpOnly: false, // read by the inline boot script in the root layout
+      secure: process.env.NODE_ENV === 'production',
+    });
+  }
+  return response;
+}
+
 export function proxy(request: NextRequest): NextResponse {
+  const response = route(request);
+  const launchedFromApp =
+    request.nextUrl.searchParams.get(APP_SHELL_PARAM) === APP_SHELL_VALUE &&
+    request.cookies.get(APP_SHELL_COOKIE)?.value !== APP_SHELL_VALUE;
+  return withAppShellCookie(response, launchedFromApp);
+}
+
+function route(request: NextRequest): NextResponse {
   const { pathname, search } = request.nextUrl;
   const hasSession = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
+
+  /*
+   * Inside the Android app nothing is sold (Google Play payments policy). Purchase pages
+   * redirect to the dashboard, and purchase APIs refuse.
+   */
+  const inApp =
+    request.cookies.get(APP_SHELL_COOKIE)?.value === APP_SHELL_VALUE ||
+    request.nextUrl.searchParams.get(APP_SHELL_PARAM) === APP_SHELL_VALUE;
+  if (inApp && isPurchaseApi(pathname)) {
+    return NextResponse.json(
+      { error: 'Purchases are not available in the app. Please use the website.' },
+      { status: 403 },
+    );
+  }
+  if (inApp && isPurchasePage(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = APP_SHELL_HOME;
+    url.search = '';
+    return NextResponse.redirect(url);
+  }
 
   const isProtected = PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),

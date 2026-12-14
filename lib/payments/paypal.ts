@@ -283,7 +283,14 @@ export const paypalGateway: PaymentGateway = {
               brand_name: publicEnv.siteName,
               user_action: 'PAY_NOW',
               shipping_preference: 'NO_SHIPPING',
-              landing_page: 'LOGIN',
+              /*
+               * Opens PayPal's card form first, so a customer without a PayPal account can
+               * pay by debit or credit card as a guest. Those with an account can still log
+               * in from the same page. Requires "PayPal account optional" to be On in the
+               * business account (Account Settings → Website payments → Website preferences),
+               * and the card option depends on the buyer's and the seller's country.
+               */
+              landing_page: 'GUEST_CHECKOUT',
               return_url: returnUrl,
               cancel_url: cancelUrl,
             },
@@ -411,6 +418,109 @@ export function paypalCaptureMatchesAmount(
  */
 export function paypalCaptureMatchesPlan(result: CaptureResult, planId: string): boolean {
   return paypalCaptureMatchesAmount(result, getPlan(planId).price);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Webhook decisions                                                           */
+/* -------------------------------------------------------------------------- */
+
+/** The ledger row for an order, as far as the webhook needs it. */
+export interface PayPalLedgerRow {
+  status: PaymentStatus;
+  amount: string;
+}
+
+export type PayPalCaptureDecision =
+  | { action: 'fulfil' }
+  | { action: 'mark-failed' }
+  | { action: 'ignore'; reason: string };
+
+/**
+ * What `PAYMENT.CAPTURE.COMPLETED` should do with an order.
+ *
+ * Two rules, both learned the hard way:
+ *
+ *  1. **Compare against the order's own price, not today's list price.** The ledger row
+ *     holds the amount PayPal was asked for, which includes any running offer. Checking
+ *     against `getPlan().price` refused every discounted sale — and for a customer who
+ *     closed the tab before returning from PayPal, the webhook is the only path that grants
+ *     the plan, so they paid and got nothing. The list price is used only when there is no
+ *     ledger row at all.
+ *  2. **Never downgrade a completed payment.** The browser usually captures first; the
+ *     webhook then arrives for an order that is already `completed`. Re-checking it can only
+ *     do harm — at worst rewriting a real sale to `failed` and corrupting revenue figures.
+ */
+export function decidePayPalCaptureCompleted(
+  capture: CaptureResult,
+  ledger: PayPalLedgerRow | null,
+  planId: string,
+): PayPalCaptureDecision {
+  if (ledger?.status === 'completed') return { action: 'ignore', reason: 'already-fulfilled' };
+  // PayPal's verdict on a fresh read. Not completed yet (e.g. pending review) is not a
+  // failure: the DENIED/DECLINED events report those.
+  if (capture.status !== 'completed') return { action: 'ignore', reason: 'not-completed' };
+
+  const matches = ledger
+    ? paypalCaptureMatchesAmount(capture, ledger.amount)
+    : paypalCaptureMatchesPlan(capture, planId);
+  if (matches) return { action: 'fulfil' };
+
+  // With no ledger row there is nothing of ours to mark — log it for reconciliation.
+  return ledger ? { action: 'mark-failed' } : { action: 'ignore', reason: 'amount-mismatch' };
+}
+
+/**
+ * Whether a refund or reversal should take the plan back.
+ *
+ * `capture.status` is read from PayPal after the event. A full refund (`REFUNDED`) or a
+ * reversal (`REVERSED`, a chargeback the buyer won) revokes; a partial refund is a goodwill
+ * gesture that leaves the purchase standing, so it changes nothing and is only logged.
+ */
+export function decidePayPalRefund(captureStatus: string | undefined): 'revoke' | 'partial' | 'ignore' {
+  switch ((captureStatus ?? '').toUpperCase()) {
+    case 'REFUNDED':
+    case 'REVERSED':
+      return 'revoke';
+    case 'PARTIALLY_REFUNDED':
+      return 'partial';
+    default:
+      return 'ignore';
+  }
+}
+
+/**
+ * The capture a refund belongs to.
+ *
+ * A `PAYMENT.CAPTURE.REFUNDED` event carries the *refund*, whose id is not the order's and
+ * which does not reliably carry `custom_id` or the order id. Its `up` link points at the
+ * capture, which carries both.
+ */
+export function readPayPalRefundCaptureId(resource: {
+  links?: { rel?: string; href?: string }[];
+}): string | null {
+  const up = resource.links?.find((link) => link.rel === 'up')?.href;
+  const match = up?.match(/\/v2\/payments\/captures\/([A-Za-z0-9-]+)\/?$/);
+  return match?.[1] ?? null;
+}
+
+/** What the webhook needs to know about one capture, read fresh from PayPal. */
+export interface PayPalCaptureInfo {
+  status?: string;
+  customId?: string;
+  orderId?: string;
+}
+
+export async function fetchPayPalCapture(captureId: string): Promise<PayPalCaptureInfo> {
+  const capture = await call<{
+    status?: string;
+    custom_id?: string;
+    supplementary_data?: { related_ids?: { order_id?: string } };
+  }>(`/v2/payments/captures/${encodeURIComponent(captureId)}`, { method: 'GET' });
+  return {
+    status: capture.status,
+    customId: capture.custom_id,
+    orderId: capture.supplementary_data?.related_ids?.order_id,
+  };
 }
 
 /** Extracts `userId` and `planId` from the `custom_id` we set at order creation. */

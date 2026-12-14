@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 import { Analytics } from '@/components/analytics/Analytics';
+import { APP_SHELL_BOOT_SCRIPT } from '@/lib/app-shell';
 import { AuthProvider } from '@/components/auth/AuthProvider';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { HtmlLang } from '@/components/layout/HtmlLang';
@@ -58,8 +59,10 @@ const UI_FONTS =
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" dir="ltr" data-scroll-behavior="smooth">
+    <html lang="en" dir="ltr" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        {/* Android app: flags <html> before paint so purchase links never show. */}
+        <script dangerouslySetInnerHTML={{ __html: APP_SHELL_BOOT_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href={UI_FONTS} />

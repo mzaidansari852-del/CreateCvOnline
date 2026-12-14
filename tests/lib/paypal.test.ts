@@ -10,7 +10,10 @@ import {
 } from '@/lib/payments';
 import {
   __resetPayPalTokenCache,
+  decidePayPalCaptureCompleted,
+  decidePayPalRefund,
   paypalCaptureMatchesPlan,
+  readPayPalRefundCaptureId,
   paypalGateway,
   readPayPalCustomId,
 } from '@/lib/payments/paypal';
@@ -312,5 +315,97 @@ describe('readPayPalCustomId', () => {
     expect(readPayPalCustomId('user-only')).toBeNull();
     expect(readPayPalCustomId('|pro')).toBeNull();
     expect(readPayPalCustomId('user|')).toBeNull();
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* Webhook decisions                                                           */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The webhook is the only path that grants a plan to a customer who closed the tab on
+ * PayPal's return page, and it runs again for every customer who did not.
+ */
+describe('decidePayPalCaptureCompleted', () => {
+  const pro = getPlan('pro').price;
+  const discounted = (Number.parseFloat(pro) - 3).toFixed(2);
+
+  it('fulfils a discounted sale against the price on its own order', () => {
+    // Regression: this was checked against the list price, so every sale made during an
+    // offer was refused, and a customer who closed the tab paid and got nothing.
+    const ledger = { status: 'created' as const, amount: discounted };
+    expect(decidePayPalCaptureCompleted(capture({ amount: discounted }), ledger, 'pro')).toEqual({
+      action: 'fulfil',
+    });
+  });
+
+  it('never touches a payment that is already completed', () => {
+    // Regression: the late webhook rewrote real sales to `failed`.
+    const ledger = { status: 'completed' as const, amount: discounted };
+    expect(decidePayPalCaptureCompleted(capture({ amount: pro }), ledger, 'pro')).toEqual({
+      action: 'ignore',
+      reason: 'already-fulfilled',
+    });
+  });
+
+  it('marks an order failed when the money does not match it', () => {
+    const ledger = { status: 'created' as const, amount: pro };
+    expect(decidePayPalCaptureCompleted(capture({ amount: '1.00' }), ledger, 'pro')).toEqual({
+      action: 'mark-failed',
+    });
+  });
+
+  it('falls back to the list price only when there is no ledger row', () => {
+    expect(decidePayPalCaptureCompleted(capture({ amount: pro }), null, 'pro')).toEqual({
+      action: 'fulfil',
+    });
+    expect(decidePayPalCaptureCompleted(capture({ amount: discounted }), null, 'pro')).toEqual({
+      action: 'ignore',
+      reason: 'amount-mismatch',
+    });
+  });
+
+  it('does not treat a capture PayPal has not completed as a failure', () => {
+    const ledger = { status: 'created' as const, amount: pro };
+    expect(
+      decidePayPalCaptureCompleted(capture({ status: 'approved' }), ledger, 'pro'),
+    ).toEqual({ action: 'ignore', reason: 'not-completed' });
+  });
+});
+
+describe('decidePayPalRefund', () => {
+  it('revokes on a full refund or a reversal', () => {
+    expect(decidePayPalRefund('REFUNDED')).toBe('revoke');
+    expect(decidePayPalRefund('REVERSED')).toBe('revoke');
+    expect(decidePayPalRefund('refunded')).toBe('revoke');
+  });
+
+  it('leaves a partial refund standing', () => {
+    expect(decidePayPalRefund('PARTIALLY_REFUNDED')).toBe('partial');
+  });
+
+  it('does nothing for anything else', () => {
+    expect(decidePayPalRefund('COMPLETED')).toBe('ignore');
+    expect(decidePayPalRefund(undefined)).toBe('ignore');
+  });
+});
+
+describe('readPayPalRefundCaptureId', () => {
+  it("reads the capture id from the refund's `up` link", () => {
+    expect(
+      readPayPalRefundCaptureId({
+        links: [
+          { rel: 'self', href: 'https://api-m.paypal.com/v2/payments/refunds/1JU08902781691411' },
+          { rel: 'up', href: 'https://api-m.paypal.com/v2/payments/captures/2GG279541U471931P' },
+        ],
+      }),
+    ).toBe('2GG279541U471931P');
+  });
+
+  it('returns null without a capture link', () => {
+    expect(readPayPalRefundCaptureId({})).toBeNull();
+    expect(
+      readPayPalRefundCaptureId({ links: [{ rel: 'up', href: 'https://example.com/elsewhere' }] }),
+    ).toBeNull();
   });
 });

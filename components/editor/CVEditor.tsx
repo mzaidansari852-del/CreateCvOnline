@@ -45,6 +45,7 @@ import { DropdownMenu } from '@/components/ui/overlays';
 import { useToast } from '@/components/ui/toast';
 import { trackEvent } from '@/lib/analytics/events';
 import { completenessScore } from '@/lib/cv/sections';
+import { inAppShell } from '@/lib/app-shell';
 import { cn } from '@/lib/utils/cn';
 import type { CVDocument } from '@/types/cv';
 import { describeIssues } from './describeIssues';
@@ -159,7 +160,10 @@ export function CVEditor({
         description: copy.editor.pro.body(reason),
         tone: 'warning',
         durationMs: 9000,
-        action: { label: copy.editor.pro.seePlans, onClick: () => router.push('/pricing') },
+        // No "see plans" in the Android app: it may not point to purchases outside Play.
+        action: inAppShell()
+          ? undefined
+          : { label: copy.editor.pro.seePlans, onClick: () => router.push('/pricing') },
       });
     },
     [copy, toast, router],

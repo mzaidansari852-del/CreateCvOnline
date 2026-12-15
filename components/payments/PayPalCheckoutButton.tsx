@@ -72,8 +72,16 @@ declare global {
   }
 }
 
-/** How long to wait for PayPal's script before showing the redirect buttons instead. */
-const SDK_TIMEOUT_MS = 10_000;
+/**
+ * How long to wait for PayPal's *script* before showing the redirect buttons instead.
+ *
+ * Only the download is timed. On a first visit over a slow connection the script alone
+ * can take most of this, and PayPal's buttons then need several more seconds to draw
+ * their frames. Timing the whole thing cut the card button off half-drawn on first
+ * visits — it worked only after a reload, once the script was cached. Once the script has
+ * arrived, PayPal is reachable, so the page waits for its buttons however long they take.
+ */
+const SDK_TIMEOUT_MS = 20_000;
 
 let sdkPromise: Promise<PayPalNamespace> | null = null;
 let sdkKey = '';
@@ -244,6 +252,8 @@ export function PayPalCheckoutButton({
 
     loadPayPalSdk(clientId, currency)
       .then(async (paypal) => {
+        // PayPal answered: from here on only an error or ineligibility falls back.
+        window.clearTimeout(timer);
         if (cancelled) return;
         const card = paypal.Buttons({
           ...callbacks,
@@ -264,7 +274,8 @@ export function PayPalCheckoutButton({
           await button.render(paypalRef.current);
           rendered.push(button);
         }
-        if (!cancelled) setSdkState('ready');
+        // Never resurrect the SDK view after a fallback: its containers are gone by then.
+        if (!cancelled) setSdkState((state) => (state === 'loading' ? 'ready' : state));
       })
       .catch(fallBack);
 

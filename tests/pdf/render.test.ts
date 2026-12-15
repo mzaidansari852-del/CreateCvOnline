@@ -7,7 +7,13 @@ import {
   createMinimalCV,
   createSampleCV,
 } from '@/lib/cv/defaults';
-import { countPdfPages, pdfFileName, renderCVHtml, renderCVPdf } from '@/lib/pdf/render';
+import {
+  countPdfPages,
+  pdfContentDisposition,
+  pdfFileName,
+  renderCVHtml,
+  renderCVPdf,
+} from '@/lib/pdf/render';
 import { TEMPLATES } from '@/lib/cv/template-registry';
 import type { CVData } from '@/types/cv';
 
@@ -201,7 +207,21 @@ describe('pdfFileName', () => {
     const cv = createSampleCV();
     cv.personal.firstName = '///';
     cv.personal.lastName = '';
-    expect(pdfFileName(cv, '')).toBe('cv-cv.pdf');
+    expect(pdfFileName(cv, '')).toBe('cv.pdf');
+  });
+
+  it('keeps a name in a non-Latin script for clients that read filename*', () => {
+    const cv = createSampleCV();
+    cv.personal.firstName = 'محمد';
+    cv.personal.lastName = 'العلوي';
+    expect(pdfFileName(cv, 'Bewerbung')).toBe('bewerbung-cv.pdf');
+    const header = pdfContentDisposition(cv, 'Bewerbung');
+    expect(header).toContain('filename="bewerbung-cv.pdf"');
+    expect(decodeURIComponent(header.split("UTF-8''")[1] ?? '')).toBe('محمد-العلوي-cv.pdf');
+  });
+
+  it('sends a plain filename when the name is already ASCII', () => {
+    expect(pdfContentDisposition(createSampleCV(), 'x')).toBe('attachment; filename="amina-el-fassi-cv.pdf"');
   });
 });
 

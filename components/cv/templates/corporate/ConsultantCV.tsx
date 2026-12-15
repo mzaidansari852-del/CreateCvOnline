@@ -3,7 +3,6 @@ import {
   accentOn,
   bodyWeight,
   displayName,
-  headingTracking,
   headingTransform,
   headingWeight,
   tint,
@@ -46,7 +45,8 @@ export const meta: TemplateMeta = {
 };
 
 /** Width of the side-label gutter, in em. */
-const LABEL_WIDTH = '8.5em';
+const LABEL_WIDTH = '9.5em';
+const GUTTER_TRACKING = '0.05em';
 
 /**
  * Consultant CV — side-label archetype.
@@ -125,13 +125,17 @@ export default function ConsultantCV({ cv, customization: c }: CVTemplateProps) 
               <h2
                 className="cv-section-title"
                 style={{
-                  fontSize: '0.78em',
+                  fontSize: '0.74em',
                   fontWeight: headingWeight(c, 700),
                   lineHeight: 1.5,
                   textAlign: 'right',
                   color: labelInk,
                   textTransform: headingTransform(c),
-                  letterSpacing: headingTracking(c),
+                  // Tighter than the shared tracking: the gutter has to hold one long word
+                  // ("PROFESSIONNELLE") whole. A word broken across lines reads as a typo and
+                  // is read back by applicant-tracking systems as two words.
+                  letterSpacing: GUTTER_TRACKING,
+                  overflowWrap: 'normal',
                   paddingTop: '0.15em',
                 }}
               >

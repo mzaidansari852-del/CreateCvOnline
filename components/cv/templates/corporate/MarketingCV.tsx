@@ -103,7 +103,7 @@ export default function MarketingCV({ cv, customization: c }: CVTemplateProps) {
                 fontWeight: bodyWeight(c, 700),
                 color: shade(accent, 0.2),
                 textTransform: 'uppercase',
-                letterSpacing: '0.14em',
+                letterSpacing: '0.1em',
               }}
             >
               {cv.personal.title}

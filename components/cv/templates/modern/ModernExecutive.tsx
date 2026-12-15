@@ -1,3 +1,4 @@
+import { contactHeading } from '@/lib/i18n/cv-labels';
 import { ContactList, Photo, SectionContent } from '@/components/cv/parts';
 import {
   accentOn,
@@ -125,7 +126,12 @@ export default function ModernExecutive({ cv, customization: c }: CVTemplateProp
         ) : null}
 
         <div style={{ marginTop: '1.3em' }}>
-          <SidebarHeading label="Contact" accent={accent} c={c} onDark={onDark} />
+          <SidebarHeading
+            label={contactHeading(cv.language)}
+            accent={accent}
+            c={c}
+            onDark={onDark}
+          />
           <ContactList
             cv={cv}
             accent={accent}

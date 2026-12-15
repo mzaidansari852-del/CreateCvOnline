@@ -70,7 +70,7 @@ export default function OperationsCV({ cv, customization: c }: CVTemplateProps) 
               fontWeight: bodyWeight(c, 700),
               color: accentText,
               textTransform: 'uppercase',
-              letterSpacing: '0.18em',
+              letterSpacing: '0.1em',
               marginBottom: '0.35em',
             }}
           >

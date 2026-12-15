@@ -133,7 +133,7 @@ export default function ProductManager({ cv, customization: c }: CVTemplateProps
                 style={{
                   fontSize: '0.72em',
                   fontWeight: bodyWeight(c, 700),
-                  letterSpacing: '0.14em',
+                  letterSpacing: '0.1em',
                   color: accentText,
                 }}
               >

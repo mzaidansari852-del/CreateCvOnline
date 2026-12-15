@@ -1,3 +1,4 @@
+import { contactHeading } from '@/lib/i18n/cv-labels';
 import { ContactList, Photo, SectionContent } from '@/components/cv/parts';
 import {
   accentOn,
@@ -91,7 +92,12 @@ export default function CreativeDesigner({ cv, customization: c }: CVTemplatePro
           </div>
         ) : null}
 
-        <DotHeading label="Contact" accent={accent} c={c} color={c.secondaryColor} />
+        <DotHeading
+          label={contactHeading(cv.language)}
+          accent={accent}
+          c={c}
+          color={c.secondaryColor}
+        />
         <ContactList
           cv={cv}
           accent={accent}
@@ -143,7 +149,7 @@ export default function CreativeDesigner({ cv, customization: c }: CVTemplatePro
                 marginTop: '0.5em',
                 fontSize: '0.92em',
                 fontWeight: bodyWeight(c, 700),
-                letterSpacing: '0.2em',
+                letterSpacing: '0.1em',
                 textTransform: 'uppercase',
                 color: accentText,
               }}

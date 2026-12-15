@@ -60,7 +60,7 @@ export default function Timeless({ cv, customization: c }: CVTemplateProps) {
   const accentText = accentOn(accent);
   const muted = mutedOn(c.textColor, 0.32);
   const rule = tint(c.textColor, 0.72);
-  const tracking = c.headingCase === 'uppercase' ? '0.17em' : headingTracking(c);
+  const tracking = c.headingCase === 'uppercase' ? '0.1em' : headingTracking(c);
   const sections = visibleSections(cv);
   const contacts = contactEntries(cv);
 
@@ -93,7 +93,7 @@ export default function Timeless({ cv, customization: c }: CVTemplateProps) {
                 fontSize: '0.96em',
                 fontWeight: bodyWeight(c, 600),
                 textTransform: 'uppercase',
-                letterSpacing: '0.12em',
+                letterSpacing: '0.1em',
                 color: accentText,
               }}
             >

@@ -114,7 +114,7 @@ export default function GraphicDesigner({ cv, customization: c }: CVTemplateProp
                 style={{
                   fontSize: '0.72em',
                   fontWeight: bodyWeight(c, 700),
-                  letterSpacing: '0.3em',
+                  letterSpacing: '0.1em',
                   textTransform: 'uppercase',
                   color: accentText,
                 }}

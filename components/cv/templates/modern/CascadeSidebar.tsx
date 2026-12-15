@@ -226,7 +226,7 @@ export default function CascadeSidebar({ cv, customization: c }: CVTemplateProps
                 fontSize: '0.95em',
                 fontWeight: bodyWeight(c, 600),
                 textTransform: 'uppercase',
-                letterSpacing: '0.16em',
+                letterSpacing: '0.1em',
                 // The band colour, but measured against paper rather than against the
                 // band. A yellow accent reads at 1.9:1 on white; `accentOn` darkens it
                 // until it clears AA and leaves a dark navy alone.

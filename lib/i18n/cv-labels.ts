@@ -188,3 +188,19 @@ export function localiseCv(cv: CVData, locale: Locale): CVData {
     }),
   };
 }
+
+/**
+ * The heading a few templates print above the contact block. It is not a section (the user
+ * cannot rename or hide it), so it is not in the tables above, but it is still printed text
+ * and a German CV must say `Kontakt`.
+ */
+const CONTACT_HEADING: Record<Locale, string> = {
+  en: 'Contact',
+  fr: 'Contact',
+  de: 'Kontakt',
+  nl: 'Contact',
+};
+
+export function contactHeading(locale: Locale): string {
+  return CONTACT_HEADING[locale] ?? CONTACT_HEADING.en;
+}

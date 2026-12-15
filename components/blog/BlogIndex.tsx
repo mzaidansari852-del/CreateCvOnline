@@ -11,19 +11,14 @@ import { ButtonLink } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/feedback';
 import { FeaturedPostCard, PostCard } from '@/components/blog/PostCard';
 import { JsonLd } from '@/components/seo/JsonLd';
-import {
-  blogPath,
-  blogRoot,
-  getAllCategories,
-  getAllPosts,
-  getPostsByCategory,
-  resolveCategory,
-} from '@/lib/blog';
+import { blogPath, blogRoot, type Blog } from '@/lib/blog';
+import { getBlog } from '@/lib/blog-live';
 import { blogCopy } from '@/lib/i18n/blog-copy';
 import type { Locale } from '@/lib/i18n/locales';
 import { itemListSchema } from '@/lib/seo/schema';
 import { pageMetadata } from '@/lib/seo/metadata';
-import { site } from '@/lib/site';
+import { absoluteUrl, site } from '@/lib/site';
+import { blogFeedPath } from '@/lib/blog-feed';
 import { cn } from '@/lib/utils/cn';
 import type { BlogPost } from '@/types/blog';
 
@@ -56,10 +51,14 @@ function categoryHref(locale: Locale, slug: string | null): string {
   return slug ? `${root}?category=${slug}` : root;
 }
 
-export function blogIndexMetadata(locale: Locale, searchParams: SearchParams): Metadata {
+async function indexMetadata(
+  locale: Locale,
+  searchParams: SearchParams,
+): Promise<Metadata> {
+  const blog = await getBlog();
   const copy = blogCopy(locale).index;
   const requested = firstValue(searchParams.category);
-  const category = resolveCategory(requested, locale);
+  const category = blog.resolveCategory(requested, locale);
   const root = blogRoot(locale);
 
   if (!requested) {
@@ -83,13 +82,31 @@ export function blogIndexMetadata(locale: Locale, searchParams: SearchParams): M
     });
   }
 
-  const posts = getPostsByCategory(category.slug, locale);
+  const posts = blog.getPostsByCategory(category.slug, locale);
   return pageMetadata({
     title: copy.categoryMetaTitle(category.name),
     description: copy.categoryMetaDescription(posts.length, category.name, site.name),
     path: categoryHref(locale, category.slug),
     locale,
   });
+}
+
+/**
+ * The index metadata, plus the language's RSS feed as an alternate so browsers, feed
+ * readers and crawlers can discover it from the page.
+ */
+export async function blogIndexMetadata(
+  locale: Locale,
+  searchParams: SearchParams,
+): Promise<Metadata> {
+  const metadata = await indexMetadata(locale, searchParams);
+  return {
+    ...metadata,
+    alternates: {
+      ...metadata.alternates,
+      types: { 'application/rss+xml': absoluteUrl(blogFeedPath(locale)) },
+    },
+  };
 }
 
 function chipClass(active: boolean): string {
@@ -102,10 +119,18 @@ function chipClass(active: boolean): string {
   );
 }
 
-function CategoryChips({ locale, activeSlug }: { locale: Locale; activeSlug: string | null }) {
+function CategoryChips({
+  blog,
+  locale,
+  activeSlug,
+}: {
+  blog: Blog;
+  locale: Locale;
+  activeSlug: string | null;
+}) {
   const copy = blogCopy(locale).index;
-  const categories = getAllCategories(locale);
-  const total = getAllPosts(locale).length;
+  const categories = blog.getAllCategories(locale);
+  const total = blog.getAllPosts(locale).length;
 
   return (
     <nav aria-label={copy.filterLabel}>
@@ -140,29 +165,30 @@ function CategoryChips({ locale, activeSlug }: { locale: Locale; activeSlug: str
   );
 }
 
-export function BlogIndex({
+export async function BlogIndex({
   locale,
   searchParams,
 }: {
   locale: Locale;
   searchParams: SearchParams;
 }) {
+  const blog = await getBlog();
   const chrome = blogCopy(locale);
   const copy = chrome.index;
   const root = blogRoot(locale);
   const requested = firstValue(searchParams.category);
-  const category = resolveCategory(requested, locale);
+  const category = blog.resolveCategory(requested, locale);
 
   // A `?category=` value that matches nothing yields an empty list on purpose: the reader
   // followed a stale link and deserves to be told so, not silently shown everything.
   const posts: BlogPost[] = requested
     ? category
-      ? getPostsByCategory(category.slug, locale)
+      ? blog.getPostsByCategory(category.slug, locale)
       : []
-    : getAllPosts(locale);
+    : blog.getAllPosts(locale);
 
   const [featured, ...rest] = posts;
-  const total = getAllPosts(locale).length;
+  const total = blog.getAllPosts(locale).length;
 
   return (
     <>
@@ -192,7 +218,7 @@ export function BlogIndex({
         />
 
         <div className="mt-8">
-          <CategoryChips locale={locale} activeSlug={category?.slug ?? null} />
+          <CategoryChips blog={blog} locale={locale} activeSlug={category?.slug ?? null} />
         </div>
       </Section>
 

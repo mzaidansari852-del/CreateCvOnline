@@ -1,5 +1,12 @@
 import { BLOG_POSTS } from '@/content/blog';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
+import {
+  categorySlug,
+  countWords,
+  estimateReadingMinutes,
+  headingId,
+  stripInlineMarkup,
+} from '@/lib/blog-text';
 import type { BlogBlock, BlogPost } from '@/types/blog';
 
 /**
@@ -8,98 +15,26 @@ import type { BlogBlock, BlogPost } from '@/types/blog';
  * Everything the app knows about articles comes through here rather than from
  * `content/blog` directly, for two reasons: reading time is *derived* from the body
  * instead of being typed by hand into every article, and the category/related/adjacent
- * lookups are computed once at module load rather than on every render.
+ * lookups are computed once per collection rather than on every render.
  */
 
-/** Average adult reading speed for prose of this kind. Deliberately conservative. */
-const WORDS_PER_MINUTE = 225;
-
-/* -------------------------------------------------------------------------- */
-/* Text extraction                                                             */
-/* -------------------------------------------------------------------------- */
-
-/**
- * The minimal inline syntax article bodies may use: `[label](/path)`, `**strong**`
- * and `` `code` ``. `BlogBody` renders these; here they are stripped so that markup
- * never inflates a word count.
- */
-export function stripInlineMarkup(text: string): string {
-  return text
-    .replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1')
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/`([^`]+)`/g, '$1');
-}
-
-/** All human-readable text in a block, in reading order. */
-export function blockText(block: BlogBlock): string {
-  switch (block.type) {
-    case 'paragraph':
-      return block.text;
-    case 'heading':
-      return block.text;
-    case 'list':
-      return block.items.join(' ');
-    case 'quote':
-      return block.cite ? `${block.text} ${block.cite}` : block.text;
-    case 'callout':
-      return `${block.title} ${block.text}`;
-    case 'table':
-      return [...block.head, ...block.rows.flat()].join(' ');
-    case 'checklist':
-      return block.items.join(' ');
-    case 'code':
-      return block.code;
-  }
-}
-
-export function countWords(body: BlogBlock[]): number {
-  const text = stripInlineMarkup(body.map(blockText).join(' '));
-  return text.split(/\s+/).filter((token) => /[\p{L}\p{N}]/u.test(token)).length;
-}
-
-/** Reading time is computed from the body — articles never hand-write it. */
-export function estimateReadingMinutes(body: BlogBlock[]): number {
-  return Math.max(1, Math.round(countWords(body) / WORDS_PER_MINUTE));
-}
+export {
+  blockText,
+  categorySlug,
+  countWords,
+  estimateReadingMinutes,
+  headingId,
+  stripInlineMarkup,
+} from '@/lib/blog-text';
 
 export function getPostWordCount(post: BlogPost): number {
   return countWords(post.body);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Slugs and ids                                                               */
+/* Addresses                                                                   */
 /* -------------------------------------------------------------------------- */
 
-function slugify(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-/** URL slug for a category name, e.g. "ATS & applications" → "ats-applications". */
-export function categorySlug(category: string): string {
-  return slugify(category);
-}
-
-/** Anchor id for an in-article heading. Shared by `BlogBody` and the table of contents. */
-export function headingId(text: string): string {
-  return slugify(stripInlineMarkup(text));
-}
-
-/* -------------------------------------------------------------------------- */
-/* The collection                                                              */
-/* -------------------------------------------------------------------------- */
-
-/** Sorted newest-first by `content/blog`, with reading time filled in from the body. */
-const POSTS: BlogPost[] = BLOG_POSTS.map((post) => ({
-  ...post,
-  readingMinutes: estimateReadingMinutes(post.body),
-}));
-
-const BY_SLUG = new Map(POSTS.map((post) => [post.slug, post]));
 /**
  * The language an article is written in; absent means English.
  *
@@ -112,10 +47,6 @@ const BY_SLUG = new Map(POSTS.map((post) => [post.slug, post]));
 export function postLocale(post: BlogPost): Locale {
   return post.locale ?? DEFAULT_LOCALE;
 }
-
-/** Posts grouped by language, each group still newest-first. */
-const BY_LOCALE: Record<Locale, BlogPost[]> = { en: [], fr: [], de: [], nl: [] };
-for (const post of POSTS) BY_LOCALE[postLocale(post)].push(post);
 
 /**
  * Where each language's blog lives.
@@ -135,6 +66,9 @@ const BLOG_ROOT: Record<Locale, string> = {
   nl: '/nl/blog',
 };
 
+/** The languages that have a blog route. Articles written in the admin pick one of these. */
+export const BLOG_LOCALES = ['en', 'fr', 'de'] as const satisfies readonly Locale[];
+
 /** The index page for one language's blog. */
 export function blogRoot(locale: Locale): string {
   return BLOG_ROOT[locale];
@@ -152,109 +86,12 @@ export function blogPath(post: BlogPost): string {
   return `${BLOG_ROOT[postLocale(post)]}/${post.slug}`;
 }
 
-/** The articles written in one language. Not a copy — callers must not mutate it. */
-function postsIn(locale: Locale): BlogPost[] {
-  return BY_LOCALE[locale];
-}
-
-/** Every article, newest first. Returns a copy, so callers may sort it freely. */
-export function getAllPosts(locale: Locale = DEFAULT_LOCALE): BlogPost[] {
-  return [...postsIn(locale)];
-}
-
-export function getPost(slug: string): BlogPost | undefined {
-  return BY_SLUG.get(slug);
-}
-
-/**
- * Articles dated in the future.
- *
- * Lives here rather than in the admin page because reading the clock is impure, and a
- * React component body must stay pure for the compiler to reason about it.
- */
-export function getScheduledPosts(): BlogPost[] {
-  const now = Date.now();
-  // Every language: the admin schedules across the whole blog, not one locale's slice.
-  return POSTS.filter((post) => new Date(post.publishedAt).getTime() > now);
-}
-
-export function getAllSlugs(locale: Locale = DEFAULT_LOCALE): string[] {
-  return postsIn(locale).map((post) => post.slug);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Categories                                                                  */
-/* -------------------------------------------------------------------------- */
-
 export interface BlogCategory {
   /** Display name exactly as written in the article. */
   name: string;
   /** URL-safe form used in `?category=…`. */
   slug: string;
   count: number;
-}
-
-/** Categories in use, most populated first, then alphabetically. */
-export function getAllCategories(locale: Locale = DEFAULT_LOCALE): BlogCategory[] {
-  const counts = new Map<string, number>();
-  for (const post of postsIn(locale)) {
-    counts.set(post.category, (counts.get(post.category) ?? 0) + 1);
-  }
-
-  return [...counts.entries()]
-    .map(([name, count]) => ({ name, slug: categorySlug(name), count }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-}
-
-/** Accepts either the display name ("CV writing") or the slug ("cv-writing"). */
-export function getPostsByCategory(
-  category: string,
-  locale: Locale = DEFAULT_LOCALE,
-): BlogPost[] {
-  const needle = categorySlug(category);
-  return postsIn(locale).filter((post) => categorySlug(post.category) === needle);
-}
-
-/** Resolves a `?category=…` value to the canonical display name, if it matches one. */
-export function resolveCategory(
-  value: string | undefined,
-  locale: Locale = DEFAULT_LOCALE,
-): BlogCategory | undefined {
-  if (!value) return undefined;
-  const needle = categorySlug(value);
-  return getAllCategories(locale).find((category) => category.slug === needle);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Relationships                                                               */
-/* -------------------------------------------------------------------------- */
-
-/**
- * Related reading for a post: the slugs the author chose first, then same-category
- * articles, then articles sharing a tag, then whatever is newest. Deterministic, so
- * the page stays statically renderable.
- */
-export function getRelatedPosts(slug: string, limit = 3): BlogPost[] {
-  const current = BY_SLUG.get(slug);
-  if (!current) return postsIn(DEFAULT_LOCALE).slice(0, limit);
-
-  // Related reading stays in the article's own language.
-  const pool = postsIn(postLocale(current));
-
-  const picked = new Map<string, BlogPost>();
-  const add = (post: BlogPost | undefined) => {
-    if (!post || post.slug === slug || picked.has(post.slug)) return;
-    if (picked.size < limit) picked.set(post.slug, post);
-  };
-
-  for (const related of current.related) add(BY_SLUG.get(related));
-  for (const post of pool) if (post.category === current.category) add(post);
-
-  const tags = new Set(current.tags);
-  for (const post of pool) if (post.tags.some((tag) => tags.has(tag))) add(post);
-  for (const post of pool) add(post);
-
-  return [...picked.values()];
 }
 
 export interface AdjacentPosts {
@@ -264,18 +101,163 @@ export interface AdjacentPosts {
   next: BlogPost | undefined;
 }
 
+/* -------------------------------------------------------------------------- */
+/* The collection                                                              */
+/* -------------------------------------------------------------------------- */
+
 /**
- * Neighbours in publication order. `POSTS` is newest-first, so the older article sits
- * at the higher index — "previous" means earlier in time, not earlier in the list.
+ * Newest first, with the slug as a stable tie-breaker so the order never depends on
+ * which source an article came from.
  */
-export function getAdjacentPosts(slug: string): AdjacentPosts {
-  const current = BY_SLUG.get(slug);
-  if (!current) return { previous: undefined, next: undefined };
-  // Neighbours within the same language: an article's "next" is never in another one.
-  const pool = postsIn(postLocale(current));
-  const index = pool.indexOf(current);
-  return { previous: pool[index + 1], next: pool[index - 1] };
+export function sortPosts(posts: BlogPost[]): BlogPost[] {
+  return [...posts].sort((a, b) => {
+    const byDate = b.publishedAt.localeCompare(a.publishedAt);
+    return byDate !== 0 ? byDate : a.slug.localeCompare(b.slug);
+  });
 }
+
+/**
+ * Every lookup the pages need, over one set of articles.
+ *
+ * The blog has two sources: the articles bundled in `content/blog` and the ones written in
+ * the admin console and stored in Firestore. `lib/blog-live.ts` merges them and builds one
+ * of these per request; the module-level functions below are the same lookups over the
+ * bundled articles alone, kept for callers that must stay synchronous.
+ *
+ * The lookups are computed once per collection rather than on every call.
+ */
+export interface Blog {
+  getAllPosts(locale?: Locale): BlogPost[];
+  getPost(slug: string): BlogPost | undefined;
+  getScheduledPosts(): BlogPost[];
+  getAllSlugs(locale?: Locale): string[];
+  getAllCategories(locale?: Locale): BlogCategory[];
+  getPostsByCategory(category: string, locale?: Locale): BlogPost[];
+  resolveCategory(value: string | undefined, locale?: Locale): BlogCategory | undefined;
+  getRelatedPosts(slug: string, limit?: number): BlogPost[];
+  getAdjacentPosts(slug: string): AdjacentPosts;
+}
+
+export function createBlog(source: BlogPost[]): Blog {
+  /** Sorted newest-first, with reading time filled in from the body. */
+  const posts: BlogPost[] = sortPosts(source).map((post) => ({
+    ...post,
+    readingMinutes: estimateReadingMinutes(post.body),
+  }));
+
+  const bySlug = new Map(posts.map((post) => [post.slug, post]));
+
+  /** Posts grouped by language, each group still newest-first. */
+  const byLocale: Record<Locale, BlogPost[]> = { en: [], fr: [], de: [], nl: [] };
+  for (const post of posts) byLocale[postLocale(post)].push(post);
+
+  /** The articles written in one language. Not a copy — callers must not mutate it. */
+  const postsIn = (locale: Locale): BlogPost[] => byLocale[locale];
+
+  /** Categories in use, most populated first, then alphabetically. */
+  function getAllCategories(locale: Locale = DEFAULT_LOCALE): BlogCategory[] {
+    const counts = new Map<string, number>();
+    for (const post of postsIn(locale)) {
+      counts.set(post.category, (counts.get(post.category) ?? 0) + 1);
+    }
+
+    return [...counts.entries()]
+      .map(([name, count]) => ({ name, slug: categorySlug(name), count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }
+
+  return {
+    /** Every article, newest first. Returns a copy, so callers may sort it freely. */
+    getAllPosts: (locale = DEFAULT_LOCALE) => [...postsIn(locale)],
+
+    getPost: (slug) => bySlug.get(slug),
+
+    /**
+     * Articles dated in the future.
+     *
+     * Lives here rather than in the admin page because reading the clock is impure, and a
+     * React component body must stay pure for the compiler to reason about it.
+     */
+    getScheduledPosts() {
+      const now = Date.now();
+      // Every language: the admin schedules across the whole blog, not one locale's slice.
+      return posts.filter((post) => new Date(post.publishedAt).getTime() > now);
+    },
+
+    getAllSlugs: (locale = DEFAULT_LOCALE) => postsIn(locale).map((post) => post.slug),
+
+    getAllCategories,
+
+    /** Accepts either the display name ("CV writing") or the slug ("cv-writing"). */
+    getPostsByCategory(category, locale = DEFAULT_LOCALE) {
+      const needle = categorySlug(category);
+      return postsIn(locale).filter((post) => categorySlug(post.category) === needle);
+    },
+
+    /** Resolves a `?category=…` value to the canonical display name, if it matches one. */
+    resolveCategory(value, locale = DEFAULT_LOCALE) {
+      if (!value) return undefined;
+      const needle = categorySlug(value);
+      return getAllCategories(locale).find((category) => category.slug === needle);
+    },
+
+    /**
+     * Related reading for a post: the slugs the author chose first, then same-category
+     * articles, then articles sharing a tag, then whatever is newest. Deterministic, so
+     * the page stays statically renderable.
+     */
+    getRelatedPosts(slug, limit = 3) {
+      const current = bySlug.get(slug);
+      if (!current) return postsIn(DEFAULT_LOCALE).slice(0, limit);
+
+      // Related reading stays in the article's own language.
+      const pool = postsIn(postLocale(current));
+
+      const picked = new Map<string, BlogPost>();
+      const add = (post: BlogPost | undefined) => {
+        if (!post || post.slug === slug || picked.has(post.slug)) return;
+        // A hand-picked slug in another language is skipped, not linked across languages.
+        if (postLocale(post) !== postLocale(current)) return;
+        if (picked.size < limit) picked.set(post.slug, post);
+      };
+
+      for (const related of current.related) add(bySlug.get(related));
+      for (const post of pool) if (post.category === current.category) add(post);
+
+      const tags = new Set(current.tags);
+      for (const post of pool) if (post.tags.some((tag) => tags.has(tag))) add(post);
+      for (const post of pool) add(post);
+
+      return [...picked.values()];
+    },
+
+    /**
+     * Neighbours in publication order. Posts are newest-first, so the older article sits
+     * at the higher index — "previous" means earlier in time, not earlier in the list.
+     */
+    getAdjacentPosts(slug) {
+      const current = bySlug.get(slug);
+      if (!current) return { previous: undefined, next: undefined };
+      // Neighbours within the same language: an article's "next" is never in another one.
+      const pool = postsIn(postLocale(current));
+      const index = pool.indexOf(current);
+      return { previous: pool[index + 1], next: pool[index - 1] };
+    },
+  };
+}
+
+/** The bundled articles alone. Pages read the merged blog through `getBlog()` instead. */
+export const bundledBlog: Blog = createBlog(BLOG_POSTS);
+
+export const getAllPosts = bundledBlog.getAllPosts;
+export const getPost = bundledBlog.getPost;
+export const getScheduledPosts = bundledBlog.getScheduledPosts;
+export const getAllSlugs = bundledBlog.getAllSlugs;
+export const getAllCategories = bundledBlog.getAllCategories;
+export const getPostsByCategory = bundledBlog.getPostsByCategory;
+export const resolveCategory = bundledBlog.resolveCategory;
+export const getRelatedPosts = bundledBlog.getRelatedPosts;
+export const getAdjacentPosts = bundledBlog.getAdjacentPosts;
 
 /* -------------------------------------------------------------------------- */
 /* Presentation helpers                                                        */

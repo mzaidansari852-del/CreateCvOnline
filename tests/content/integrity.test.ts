@@ -373,8 +373,10 @@ describe('worked CV examples', () => {
   });
 });
 
+const sitemapEntries = await sitemap();
+
 describe('sitemap', () => {
-  const urls = new Set(sitemap().map((entry) => entry.url));
+  const urls = new Set(sitemapEntries.map((entry) => entry.url));
 
   it('lists every profession guide and the index above them', () => {
     expect(urls.has(`${site.url}/cv-for`)).toBe(true);

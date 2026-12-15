@@ -49,3 +49,19 @@ export const redaktionDe: BlogAuthor = {
   role: 'Lebenslauf und Bewerbung',
   avatarInitials: 'CC',
 };
+
+/**
+ * Every byline an article can carry, by a stable key.
+ *
+ * Articles written in the admin console store the key rather than a copy of the author,
+ * so renaming a desk here renames it on every article that uses it.
+ */
+export const BLOG_AUTHORS = {
+  editorialTeam,
+  hiringDesk,
+  regionalDesk,
+  redactionFr,
+  redaktionDe,
+} as const satisfies Record<string, BlogAuthor>;
+
+export type BlogAuthorKey = keyof typeof BLOG_AUTHORS;

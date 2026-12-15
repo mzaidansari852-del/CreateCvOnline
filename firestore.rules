@@ -131,13 +131,15 @@ service cloud.firestore {
     /* Site content                                                       */
     /* ------------------------------------------------------------------ */
 
-    // Blog articles and template metadata ship in the codebase. These collections exist
-    // for optional overrides managed from the admin console.
+    // Articles written in the admin console. The site reads them on the server with the
+    // Admin SDK; from a browser only published ones are readable, so drafts stay private.
     match /blogPosts/{postId} {
-      allow read: if true;
+      allow read: if isAdmin() || resource.data.status == 'published';
       allow write: if isAdmin();
     }
 
+    // Template metadata ships in the codebase; this collection exists for optional
+    // overrides managed from the admin console.
     match /templates/{templateId} {
       allow read: if true;
       allow write: if isAdmin();

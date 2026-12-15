@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 
-import { blogPath, blogRoot, getAllCategories, getAllPosts } from '@/lib/blog';
+import { blogPath, blogRoot } from '@/lib/blog';
+import { getBlog } from '@/lib/blog-live';
 import { getAllExampleSlugs } from '@/lib/cv-examples';
 import { getAllProfessionSlugs } from '@/lib/professions';
 import { PREVIEW_LOCALES, PREVIEW_SLUGS } from '@/lib/cv/previews';
@@ -123,7 +124,9 @@ const STATIC_ROUTES: Entry[] = [
   { path: '/refund-policy', priority: 0.3, changeFrequency: 'yearly' },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Includes articles published from the admin console; refreshed when one is published.
+  const blog = await getBlog();
   const entries: MetadataRoute.Sitemap = [];
 
   for (const route of STATIC_ROUTES) {
@@ -252,7 +255,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
    * yet, and their loops produce nothing rather than URLs that would 404.
    */
   for (const locale of LOCALES) {
-    for (const post of getAllPosts(locale)) {
+    for (const post of blog.getAllPosts(locale)) {
       entries.push({
         url: absoluteUrl(blogPath(post)),
         lastModified: new Date(post.updatedAt || post.publishedAt),
@@ -261,7 +264,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       });
     }
 
-    for (const category of getAllCategories(locale)) {
+    for (const category of blog.getAllCategories(locale)) {
       entries.push({
         url: absoluteUrl(`${blogRoot(locale)}?category=${category.slug}`),
         changeFrequency: 'weekly',

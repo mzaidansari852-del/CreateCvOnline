@@ -328,8 +328,10 @@ describe('the French pages show a French document', () => {
   });
 });
 
+const sitemapEntries = await sitemap();
+
 describe('sitemap', () => {
-  const entries = sitemap();
+  const entries = sitemapEntries;
   const byUrl = new Map(entries.map((entry) => [entry.url, entry]));
 
   it('lists every translated landing page, with its alternates', () => {

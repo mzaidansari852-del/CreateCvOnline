@@ -115,6 +115,28 @@ function loadPayPalSdk(clientId: string, currency: string): Promise<PayPalNamesp
   return sdkPromise;
 }
 
+/**
+ * True when this document was not loaded as the checkout page itself.
+ *
+ * Only `/payment/checkout` is served with a Content-Security-Policy that allows PayPal
+ * (`next.config.ts`). A browser keeps the policy of the document it *loaded*: arriving by
+ * an in-app link (Pricing, the dashboard, the post-login redirect) swaps the page without
+ * loading a new document, so the page still runs under the previous route's policy, which
+ * blocks PayPal's script. That is why the card button only appeared after a reload.
+ */
+export function loadedElsewhere(): boolean {
+  if (typeof window === 'undefined') return false;
+  const entry = performance.getEntriesByType?.('navigation')[0] as
+    | PerformanceNavigationTiming
+    | undefined;
+  if (!entry?.name) return false;
+  try {
+    return new URL(entry.name).pathname !== window.location.pathname;
+  } catch {
+    return false;
+  }
+}
+
 /** Only ever send the payer to PayPal itself. */
 function isPayPalApproveUrl(value: string): boolean {
   try {
@@ -222,6 +244,13 @@ export function PayPalCheckoutButton({
 
   useEffect(() => {
     if (!clientId || !currency) return;
+    // Arrived by an in-app link: load this page for real, so it gets the checkout's
+    // security policy and PayPal's script is allowed. The reload lands back here with a
+    // navigation entry for this path, so it happens at most once.
+    if (loadedElsewhere()) {
+      window.location.replace(window.location.href);
+      return;
+    }
     let cancelled = false;
     const rendered: PayPalButtonsInstance[] = [];
     const fallBack = () => {

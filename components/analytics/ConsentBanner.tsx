@@ -32,7 +32,7 @@ const COPY: Record<
 > = {
   en: {
     title: 'Cookies',
-    body: 'We use Google Analytics to count visits and see which pages help people most. Its cookies are only set if you accept. Your CV content is never sent.',
+    body: 'We use Google Analytics to count visits and see which pages help people most, and Google Ads to measure which of our ads bring sign-ups. Their cookies are only set if you accept. Your CV content is never sent.',
     accept: 'Accept',
     decline: 'Decline',
     policy: 'Cookie policy',
@@ -40,7 +40,7 @@ const COPY: Record<
   },
   fr: {
     title: 'Cookies',
-    body: 'Nous utilisons Google Analytics pour compter les visites et voir quelles pages vous aident le plus. Ses cookies ne sont déposés que si vous acceptez. Le contenu de vos CV n’est jamais transmis.',
+    body: 'Nous utilisons Google Analytics pour compter les visites et voir quelles pages vous aident le plus, et Google Ads pour mesurer quelles publicités amènent des inscriptions. Leurs cookies ne sont déposés que si vous acceptez. Le contenu de vos CV n’est jamais transmis.',
     accept: 'Accepter',
     decline: 'Refuser',
     policy: 'Politique cookies',
@@ -48,7 +48,7 @@ const COPY: Record<
   },
   de: {
     title: 'Cookies',
-    body: 'Wir nutzen Google Analytics, um Besuche zu zählen und zu sehen, welche Seiten am meisten helfen. Die Cookies werden nur gesetzt, wenn Sie zustimmen. Inhalte Ihrer Lebensläufe werden nie übermittelt.',
+    body: 'Wir nutzen Google Analytics, um Besuche zu zählen und zu sehen, welche Seiten am meisten helfen, und Google Ads, um zu messen, welche Anzeigen zu Registrierungen führen. Die Cookies werden nur gesetzt, wenn Sie zustimmen. Inhalte Ihrer Lebensläufe werden nie übermittelt.',
     accept: 'Akzeptieren',
     decline: 'Ablehnen',
     policy: 'Cookie-Richtlinie',
@@ -56,7 +56,7 @@ const COPY: Record<
   },
   nl: {
     title: 'Cookies',
-    body: 'We gebruiken Google Analytics om bezoeken te tellen en te zien welke pagina’s het meest helpen. De cookies worden alleen geplaatst als je akkoord gaat. De inhoud van je cv’s wordt nooit verstuurd.',
+    body: 'We gebruiken Google Analytics om bezoeken te tellen en te zien welke pagina’s het meest helpen, en Google Ads om te meten welke advertenties aanmeldingen opleveren. De cookies worden alleen geplaatst als je akkoord gaat. De inhoud van je cv’s wordt nooit verstuurd.',
     accept: 'Accepteren',
     decline: 'Weigeren',
     policy: 'Cookiebeleid',

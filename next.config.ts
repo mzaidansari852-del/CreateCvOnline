@@ -35,18 +35,38 @@ import type { NextConfig } from 'next';
  * performance goals of the marketing site. Moving to a nonce-based policy means opting
  * every page into dynamic rendering, which is a trade this site has not made.
  */
+/**
+ * Google Ads conversion measurement (gtag.js with an `AW-` id), as Google documents its
+ * origins for a Content Security Policy. Its requests go to google.com and doubleclick, and
+ * the conversion pixel is also sent to the visitor's country Google domain, so the
+ * countries the site advertises in are listed. These only ever load after cookie consent.
+ */
+const GOOGLE_ADS_COUNTRY_DOMAINS = [
+  'https://www.google.co.ma',
+  'https://www.google.fr',
+  'https://www.google.be',
+  'https://www.google.de',
+  'https://www.google.nl',
+].join(' ');
+const GOOGLE_ADS_ORIGINS = {
+  script: 'https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com',
+  img: `https://www.googletagmanager.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://www.googleadservices.com https://www.google.com https://google.com ${GOOGLE_ADS_COUNTRY_DOMAINS}`,
+  connect: `https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://www.googleadservices.com https://pagead2.googlesyndication.com https://www.google.com https://google.com ${GOOGLE_ADS_COUNTRY_DOMAINS}`,
+  frame: 'https://td.doubleclick.net https://www.googletagmanager.com',
+};
+
 export const csp = [
   `default-src 'self'`,
   `base-uri 'self'`,
   `object-src 'none'`,
   `frame-ancestors 'none'`,
   `form-action 'self'`,
-  `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://apis.google.com https://*.firebaseapp.com`,
+  `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://apis.google.com https://*.firebaseapp.com ${GOOGLE_ADS_ORIGINS.script}`,
   `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
   `font-src 'self' data: https://fonts.gstatic.com`,
-  `img-src 'self' data: blob: https://*.googleusercontent.com https://firebasestorage.googleapis.com https://www.google-analytics.com`,
-  `connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebase.com wss://*.firebaseio.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://firebasestorage.googleapis.com https://www.google-analytics.com`,
-  `frame-src 'self' https://*.firebaseapp.com https://accounts.google.com`,
+  `img-src 'self' data: blob: https://*.googleusercontent.com https://firebasestorage.googleapis.com https://www.google-analytics.com ${GOOGLE_ADS_ORIGINS.img}`,
+  `connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebase.com wss://*.firebaseio.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://firebasestorage.googleapis.com https://www.google-analytics.com ${GOOGLE_ADS_ORIGINS.connect}`,
+  `frame-src 'self' https://*.firebaseapp.com https://accounts.google.com ${GOOGLE_ADS_ORIGINS.frame}`,
   `worker-src 'self' blob:`,
   `manifest-src 'self'`,
   `upgrade-insecure-requests`,

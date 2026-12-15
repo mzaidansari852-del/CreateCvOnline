@@ -80,10 +80,11 @@ const SECTIONS: LegalSection[] = [
           site l’a configurée.
         </p>
         <p>
-          Nous n’utilisons aucun cookie publicitaire, aucun pixel de réseau social et aucun
-          traceur inter-sites. La seule chose facultative est la mesure d’audience (Google
-          Analytics), et elle ne démarre que si vous cliquez sur « Accepter » dans le bandeau
-          cookies.
+          Aucune publicité n’est affichée ici, et nous n’utilisons ni reciblage ni pixel de
+          réseau social. Deux outils sont facultatifs : la mesure d’audience (Google Analytics)
+          et la mesure des conversions Google Ads, qui indique laquelle de nos publicités a mené
+          à une inscription. Ils ne démarrent que si vous cliquez sur « Accepter » dans le
+          bandeau cookies.
         </p>
       </>
     ),
@@ -230,16 +231,23 @@ const SECTIONS: LegalSection[] = [
             {
               name: '_ga',
               purpose:
-                'Google Analytics : distingue un navigateur d’un autre. Présent uniquement si l’exploitant a configuré un identifiant de mesure.',
+                'Google Analytics : distingue un navigateur d’un autre. Déposé uniquement après votre accord dans le bandeau cookies.',
               type: 'Cookie interne · mesure d’audience · facultatif',
               duration: 'Valeur par défaut de Google, environ 2 ans',
             },
             {
               name: '_ga_<identifiant>',
               purpose:
-                'Google Analytics : conserve l’état de la session de mesure. Présent uniquement si l’exploitant a configuré un identifiant de mesure.',
+                'Google Analytics : conserve l’état de la session de mesure. Déposé uniquement après votre accord dans le bandeau cookies.',
               type: 'Cookie interne · mesure d’audience · facultatif',
               duration: 'Valeur par défaut de Google, environ 2 ans',
+            },
+            {
+              name: '_gcl_au',
+              purpose:
+                'Google Ads : relie une visite venue de l’une de nos publicités à une inscription, pour savoir quelles publicités fonctionnent. Déposé uniquement après votre accord dans le bandeau cookies.',
+              type: 'Cookie interne · mesure publicitaire · facultatif',
+              duration: '90 jours',
             },
             {
               name: 'Aucun cookie de paiement',
@@ -316,8 +324,8 @@ export default function FrenchCookiePolicyPage() {
           d’autre par défaut.
         </>,
         <>
-          Aucun cookie publicitaire, aucun pixel de réseau social, aucun traceur inter-sites.
-          La mesure d’audience ne démarre que si vous l’acceptez dans le bandeau cookies.
+          Aucune publicité affichée, aucun reciblage, aucun pixel de réseau social. Google
+          Analytics et Google Ads ne démarrent que si vous les acceptez dans le bandeau cookies.
         </>,
         <>
           Les cookies de PayPal n’apparaissent qu’à partir du moment où vous ouvrez la fenêtre

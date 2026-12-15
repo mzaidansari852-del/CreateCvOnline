@@ -49,11 +49,21 @@ export function trackEvent(event: AnalyticsEvent, params: AnalyticsParams = {}):
   try {
     const win = window as GtagWindow;
     win.gtag?.('event', event, cleaned);
+    // A new account is the conversion Google Ads optimises for.
+    const conversion = event === 'signup' ? googleAdsSignupTarget() : undefined;
+    if (conversion) win.gtag?.('event', 'conversion', { send_to: conversion });
   } catch {
     /* Analytics must never break a user flow. */
   }
 
   void logToFirebase(event, cleaned);
+}
+
+/** `AW-…/label` when both the Ads tag and the sign-up conversion label are configured. */
+export function googleAdsSignupTarget(): string | undefined {
+  const id = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim();
+  const label = process.env.NEXT_PUBLIC_GOOGLE_ADS_SIGNUP_LABEL?.trim();
+  return id && label ? `${id}/${label}` : undefined;
 }
 
 async function logToFirebase(event: AnalyticsEvent, params: AnalyticsParams): Promise<void> {

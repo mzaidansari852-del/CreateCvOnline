@@ -40,6 +40,10 @@ export interface PublicEnv {
   paddleClientToken: string;
   paddleEnvironment: 'sandbox' | 'production';
   gaMeasurementId?: string;
+  /** Google Ads tag id, e.g. AW-123456789. Loaded only after cookie consent. */
+  googleAdsId?: string;
+  /** Conversion label of the Google Ads action counted on sign-up (the part after the `/`). */
+  googleAdsSignupLabel?: string;
   googleSiteVerification?: string;
 }
 
@@ -96,6 +100,8 @@ export const publicEnv: PublicEnv = {
       ? ('production' as const)
       : ('sandbox' as const),
   gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || undefined,
+  googleAdsId: process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim() || undefined,
+  googleAdsSignupLabel: process.env.NEXT_PUBLIC_GOOGLE_ADS_SIGNUP_LABEL?.trim() || undefined,
   googleSiteVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
 };
 

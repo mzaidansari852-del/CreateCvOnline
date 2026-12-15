@@ -17,12 +17,11 @@ import {
   blogRoot,
   categorySlug,
   formatPostDate,
-  getAdjacentPosts,
   getPostWordCount,
-  getRelatedPosts,
   getTableOfContents,
   postLocale,
 } from '@/lib/blog';
+import { getBlog } from '@/lib/blog-live';
 import { atsSafeTemplates, templatesByCategory } from '@/lib/cv/template-registry';
 import { blogCopy } from '@/lib/i18n/blog-copy';
 import { articleSchema } from '@/lib/seo/schema';
@@ -197,14 +196,16 @@ const PICK_COPY: Partial<Record<Locale, PickCopy>> = {
   },
 };
 
-export function ArticlePage({ post }: { post: BlogPost }) {
+export async function ArticlePage({ post }: { post: BlogPost }) {
+  // The merged collection, so admin articles appear in "keep reading" and related lists.
+  const blog = await getBlog();
   const locale = postLocale(post);
   const copy = blogCopy(locale);
   const root = blogRoot(locale);
 
   const toc = getTableOfContents(post);
-  const { previous, next } = getAdjacentPosts(post.slug);
-  const related = getRelatedPosts(post.slug, 3);
+  const { previous, next } = blog.getAdjacentPosts(post.slug);
+  const related = blog.getRelatedPosts(post.slug, 3);
   const updated = post.updatedAt !== post.publishedAt;
 
   const key = pickKeyFor(post);

@@ -24,7 +24,7 @@ import { isPrivatePath, site } from '@/lib/site';
  * the page, or files that are not deployed, is worse than no image sitemap.
  */
 
-const entries = sitemap();
+const entries = await sitemap();
 const byUrl = new Map(entries.map((entry) => [entry.url, entry]));
 const path = (url: string) => url.slice(site.url.length) || '/';
 const publicFile = (url: string) => join(process.cwd(), 'public', new URL(url).pathname);

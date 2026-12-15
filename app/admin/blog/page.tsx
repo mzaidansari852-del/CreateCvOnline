@@ -14,58 +14,131 @@ import {
 } from '@/components/admin/primitives';
 import { Alert, Badge } from '@/components/ui/feedback';
 import { Card } from '@/components/ui/card';
-import {
-  formatPostDate,
-  getAllCategories,
-  getAllPosts,
-  getPostWordCount,
-  getScheduledPosts,
-} from '@/lib/blog';
+import { ButtonLink } from '@/components/ui/button';
+import { AdminDataAlert } from '@/components/admin/primitives';
+import { loadAdmin } from '@/components/admin/data';
+import { BLOG_POSTS } from '@/content/blog';
+import { BLOG_LOCALES, blogPath, blogRoot, formatPostDate, getPostWordCount, postLocale } from '@/lib/blog';
+import { getBlog } from '@/lib/blog-live';
+import { listStoredPosts } from '@/lib/db/blog';
 import { privateMetadata } from '@/lib/seo/metadata';
+import type { StoredBlogPost } from '@/types/blog-admin';
 
 export const metadata: Metadata = privateMetadata(
   'Blog',
-  'Inventory of the articles shipped with this build.',
+  'Write, publish and manage blog articles.',
 );
 
-export default function AdminBlogPage() {
-  const posts = getAllPosts();
-  const categories = getAllCategories();
+const LOCALE_BADGE: Record<string, string> = { en: 'EN', fr: 'FR', de: 'DE', nl: 'NL' };
+
+function StoredPostsTable({ posts }: { posts: StoredBlogPost[] }) {
+  return (
+    <Card>
+      <AdminTable minWidth={900}>
+        <thead>
+          <tr>
+            <Th sticky>Title</Th>
+            <Th>Status</Th>
+            <Th>Language</Th>
+            <Th>Category</Th>
+            <Th align="right">Published</Th>
+            <Th align="right">Last edit</Th>
+            <Th align="right">Actions</Th>
+          </tr>
+        </thead>
+        <tbody>
+          {posts.length === 0 ? (
+            <TableEmptyRow colSpan={7}>
+              No articles written here yet. Press “New article” to write the first one.
+            </TableEmptyRow>
+          ) : (
+            posts.map((post) => (
+              <tr key={post.slug}>
+                <Td sticky className="max-w-80">
+                  <Link
+                    href={`/admin/blog/${post.slug}`}
+                    className="block truncate font-medium text-ink-900 hover:text-brand-700"
+                    title={post.title}
+                  >
+                    {post.title || 'Untitled article'}
+                  </Link>
+                  <span className="mt-0.5 block truncate font-mono text-2xs text-ink-500">
+                    {post.slug}
+                  </span>
+                </Td>
+                <Td>
+                  <Badge tone={post.status === 'published' ? 'success' : 'neutral'}>
+                    {post.status === 'published' ? 'Published' : 'Draft'}
+                  </Badge>
+                </Td>
+                <Td>{LOCALE_BADGE[post.locale]}</Td>
+                <Td>{post.category || '—'}</Td>
+                <Td align="right" className="whitespace-nowrap text-ink-600">
+                  {post.publishedAt ? formatPostDate(post.publishedAt) : '—'}
+                </Td>
+                <Td align="right" className="whitespace-nowrap text-ink-600">
+                  {formatPostDate(post.updatedAt)}
+                </Td>
+                <Td align="right" className="whitespace-nowrap">
+                  <Link
+                    href={`/admin/blog/${post.slug}`}
+                    className="font-semibold text-brand-700 hover:text-brand-800"
+                  >
+                    Edit
+                  </Link>
+                  {post.status === 'published' ? (
+                    <>
+                      {' · '}
+                      <Link
+                        href={`${blogRoot(post.locale)}/${post.slug}`}
+                        className="font-semibold text-brand-700 hover:text-brand-800"
+                      >
+                        View
+                      </Link>
+                    </>
+                  ) : null}
+                </Td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </AdminTable>
+    </Card>
+  );
+}
+
+export default async function AdminBlogPage() {
+  const blog = await getBlog();
+  const stored = await loadAdmin(() => listStoredPosts());
+  // Every language, so the totals cover the whole public blog.
+  const posts = BLOG_LOCALES.flatMap((locale) => blog.getAllPosts(locale));
+  const categories = new Set(posts.map((post) => post.category));
+  const bundledSlugs = new Set(BLOG_POSTS.map((post) => post.slug));
+  const bundled = posts.filter((post) => bundledSlugs.has(post.slug));
+  const drafts = stored.data?.filter((post) => post.status === 'draft').length ?? 0;
 
   const totalWords = posts.reduce((sum, post) => sum + getPostWordCount(post), 0);
   const totalMinutes = posts.reduce((sum, post) => sum + post.readingMinutes, 0);
-  const scheduled = getScheduledPosts();
+  const scheduled = blog.getScheduledPosts();
 
   return (
     <div className="space-y-6">
       <AdminPageHeader
         title="Blog"
-        description="Every article compiled into this build, newest first."
+        description="Write and publish articles. Published articles appear on the public blog in their language, in the sitemap and in Google, straight away — no deploy needed."
+        action={<ButtonLink href="/admin/blog/new">New article</ButtonLink>}
       />
 
-      <Alert tone="info" title="The blog is file-based, so this is a read-only inventory">
-        <p>
-          Articles are TypeScript modules in <Env>content/blog/</Env>, read through{' '}
-          <Env>lib/blog.ts</Env>. There is no database behind them and no editor here —
-          publishing is a deploy, which is also what makes every post statically renderable
-          and instantly cacheable.
-        </p>
-        <p className="mt-2">
-          To add one: create <Env>content/blog/&lt;slug&gt;.ts</Env> exporting a{' '}
-          <Env>BlogPost</Env> object, then add a single re-export line to{' '}
-          <Env>content/blog/articles.ts</Env>. Reading time is computed from the body, so
-          leave <Env>readingMinutes</Env> at any placeholder. A duplicate slug or a{' '}
-          <Env>related</Env> entry that points at a missing article is caught by{' '}
-          <Env>content/blog/index.ts</Env> rather than shipping quietly.
-        </p>
-      </Alert>
-
       <StatTileGrid>
-        <StatTile label="Articles" value={String(posts.length)} hint="Compiled into this build." />
         <StatTile
-          label="Categories"
-          value={String(categories.length)}
-          hint={categories.map((category) => category.name).join(', ') || 'None yet.'}
+          label="Live articles"
+          value={String(posts.length)}
+          hint={`${bundled.length} built in · ${posts.length - bundled.length} written here`}
+        />
+        <StatTile
+          label="Drafts"
+          value={String(drafts)}
+          hint={`${categories.size} categories in use.`}
         />
         <StatTile
           label="Total words"
@@ -87,12 +160,27 @@ export default function AdminBlogPage() {
         <Alert tone="warning" title="Future-dated articles">
           <p>
             {scheduled.length} article{scheduled.length === 1 ? ' is' : 's are'} dated in the
-            future. Nothing schedules a post — they are live as soon as they are deployed, so
+            future. Nothing schedules a post — they are live as soon as they are published, so
             a future date only affects sort order and the date shown to readers.
           </p>
         </Alert>
       ) : null}
 
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold text-ink-950">Written here</h2>
+        {stored.data ? (
+          <StoredPostsTable posts={stored.data} />
+        ) : (
+          <AdminDataAlert configured={stored.configured} error={stored.error} what="Articles" />
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold text-ink-950">Built in</h2>
+        <p className="text-sm text-ink-600">
+          The original articles ship with the code in <Env>content/blog/</Env> and are changed
+          by a developer. They are listed here for reference.
+        </p>
       <Card>
         <AdminTable minWidth={1000}>
           <thead>
@@ -107,13 +195,10 @@ export default function AdminBlogPage() {
             </tr>
           </thead>
           <tbody>
-            {posts.length === 0 ? (
-              <TableEmptyRow colSpan={7}>
-                No articles are registered. Add a module to <Env>content/blog/</Env> and
-                re-export it from <Env>content/blog/articles.ts</Env>.
-              </TableEmptyRow>
+            {bundled.length === 0 ? (
+              <TableEmptyRow colSpan={7}>No built-in articles.</TableEmptyRow>
             ) : (
-              posts.map((post) => (
+              bundled.map((post) => (
                 <tr key={post.slug}>
                   <Td sticky className="max-w-80">
                     <span className="block truncate font-medium text-ink-900" title={post.title}>
@@ -129,7 +214,8 @@ export default function AdminBlogPage() {
                     <span className="font-mono text-xs text-ink-600">{post.slug}</span>
                   </Td>
                   <Td>
-                    <Badge tone="brand">{post.category}</Badge>
+                    <Badge tone="brand">{post.category}</Badge>{' '}
+                    <span className="text-2xs text-ink-500">{LOCALE_BADGE[postLocale(post)]}</span>
                   </Td>
                   <Td align="right" className="whitespace-nowrap text-ink-600">
                     {formatPostDate(post.publishedAt)}
@@ -140,7 +226,7 @@ export default function AdminBlogPage() {
                   <Td align="right">{post.readingMinutes} min</Td>
                   <Td align="right">
                     <Link
-                      href={`/blog/${post.slug}`}
+                      href={blogPath(post)}
                       className="font-semibold text-brand-700 hover:text-brand-800"
                     >
                       View
@@ -152,6 +238,7 @@ export default function AdminBlogPage() {
           </tbody>
         </AdminTable>
       </Card>
+      </section>
     </div>
   );
 }

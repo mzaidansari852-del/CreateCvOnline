@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { headingId, stripInlineMarkup } from '@/lib/blog';
+import { headingId, stripInlineMarkup } from '@/lib/blog-text';
 import { cn } from '@/lib/utils/cn';
 import type { BlogBlock } from '@/types/blog';
 
@@ -30,6 +30,12 @@ const linkClasses =
   'font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800';
 
 function InlineLink({ href, children }: { href: string; children: ReactNode }) {
+  /*
+   * Articles written in the admin console arrive as typed text, so a link target is
+   * whatever was typed. Only site paths, anchors, web and mail addresses become links;
+   * anything else (`javascript:`, `data:`) is shown as its label and nothing more.
+   */
+  if (!/^(\/(?!\/)|#|https?:\/\/|mailto:)/i.test(href)) return <>{children}</>;
   if (/^https?:\/\//i.test(href) || href.startsWith('mailto:')) {
     return (
       <a href={href} className={linkClasses} target="_blank" rel="noopener noreferrer">

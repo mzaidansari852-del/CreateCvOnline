@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { ArticlePage } from '@/components/blog/ArticlePage';
-import { getAllSlugs, getPost, postLocale } from '@/lib/blog';
+import { getAllSlugs, postLocale } from '@/lib/blog';
+import { getBlog } from '@/lib/blog-live';
 import { ogImageUrl, pageMetadata } from '@/lib/seo/metadata';
 
 /**
@@ -31,7 +32,7 @@ export async function generateMetadata(props: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await props.params;
-  const post = getPost(slug);
+  const post = (await getBlog()).getPost(slug);
 
   // A slug that exists but belongs to another language is not this route's article.
   if (!post || postLocale(post) !== 'en') {
@@ -58,7 +59,7 @@ export async function generateMetadata(props: {
 
 export default async function BlogPostPage(props: { params: Promise<{ slug: string }> }) {
   const { slug } = await props.params;
-  const post = getPost(slug);
+  const post = (await getBlog()).getPost(slug);
   if (!post || postLocale(post) !== 'en') notFound();
 
   return <ArticlePage post={post} />;

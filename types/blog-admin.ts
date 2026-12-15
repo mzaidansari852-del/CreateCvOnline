@@ -19,6 +19,7 @@ export const blogAuthorKeySchema = z.enum([
   'regionalDesk',
   'redactionFr',
   'redaktionDe',
+  'saadTriss',
 ]);
 
 const faqEntrySchema = z.object({

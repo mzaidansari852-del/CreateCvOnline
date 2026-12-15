@@ -51,7 +51,7 @@ export default function Photographer({ cv, customization: c }: CVTemplateProps) 
   const contacts = contactEntries(cv);
   const hairline = tint(c.textColor, 0.74);
   const muted = mutedOn(c.textColor, 0.35);
-  const tracking = headingTransform(c) === 'uppercase' ? '0.24em' : headingTracking(c);
+  const tracking = headingTransform(c) === 'uppercase' ? '0.1em' : headingTracking(c);
 
   return (
     <div
@@ -91,7 +91,7 @@ export default function Photographer({ cv, customization: c }: CVTemplateProps) 
               fontSize: '2.7em',
               lineHeight: 1.25,
               fontWeight: headingWeight(c, 500),
-              letterSpacing: '0.3em',
+              letterSpacing: '0.1em',
               textIndent: '0.3em',
               textTransform: 'uppercase',
               color: c.secondaryColor,
@@ -105,7 +105,7 @@ export default function Photographer({ cv, customization: c }: CVTemplateProps) 
               style={{
                 marginTop: '0.6em',
                 fontSize: '0.76em',
-                letterSpacing: '0.22em',
+                letterSpacing: '0.1em',
                 textIndent: '0.22em',
                 textTransform: 'uppercase',
                 color: muted,

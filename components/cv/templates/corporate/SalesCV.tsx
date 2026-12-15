@@ -138,7 +138,7 @@ export default function SalesCV({ cv, customization: c }: CVTemplateProps) {
                   fontWeight: bodyWeight(c, 800),
                   color: accentText,
                   textTransform: 'uppercase',
-                  letterSpacing: '0.13em',
+                  letterSpacing: '0.1em',
                 }}
               >
                 {`Result 0${index + 1}`}

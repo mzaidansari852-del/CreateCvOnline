@@ -1,6 +1,6 @@
 import 'server-only';
 
-import type { Browser, LaunchOptions } from 'puppeteer-core';
+import type { Browser, LaunchOptions, Page } from 'puppeteer-core';
 
 import { CoverLetterDocument } from '@/components/cv/CoverLetterDocument';
 import { CVDocument, documentPageBackground } from '@/components/cv/CVDocument';
@@ -100,7 +100,7 @@ export async function renderCVHtml({
     : '';
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${cv.language}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -283,19 +283,91 @@ const PAGE_LABEL: Record<Locale, { lead: string; between: string }> = {
   nl: { lead: 'Pagina ', between: ' van ' },
 };
 
-function footerTemplate(name: string, locale: Locale): string {
+function footerTemplate(name: string, locale: Locale, credit: string | null): string {
   const pill =
     'background:#ffffff;border:1px solid #e5e7eb;border-radius:3px;padding:1.5px 5px;' +
     'color:#4b5563;white-space:nowrap';
   const page = PAGE_LABEL[locale] ?? PAGE_LABEL[DEFAULT_LOCALE];
+  // The free-plan credit sits between the two pills, inside the reserved strip. In the
+  // document itself it is pinned to the bottom of page 1, which on a CV that runs on is
+  // exactly where the text continues: it printed over the last lines of page 1.
+  const middle = credit
+    ? `<span style="${pill};color:#9aa2b1;letter-spacing:0.04em">${escapeHtml(credit)}</span>`
+    : '';
   return (
     `<div style="width:100%;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:7.5px;` +
-    `padding:0 12mm;display:flex;align-items:center;justify-content:space-between;">` +
+    `padding:0 12mm;display:flex;align-items:center;justify-content:space-between;gap:6px;">` +
     `<span style="${pill}">${escapeHtml(name)}</span>` +
+    middle +
     `<span style="${pill}">${escapeHtml(page.lead)}<span class="pageNumber"></span>` +
     `${escapeHtml(page.between)}<span class="totalPages"></span></span>` +
     `</div>`
   );
+}
+
+/**
+ * Rules added for the second, multi-page pass only.
+ *
+ * Templates set their margins as padding on the whole document, so with a zero page margin
+ * page 2 began flush against the top edge of the paper. `@page :first` keeps page 1 as it
+ * was (full-bleed header bands included) and gives every later page a top margin; the
+ * document background, sidebar bands included, still paints into it.
+ *
+ * The bottom margin is restated here on purpose. Once the document has its own `@page`
+ * margins Chromium takes all four from CSS, not from `page.pdf()`, and without it the text
+ * ran on under the page footer.
+ */
+const CONTINUATION_CSS = `
+@page { margin: 10mm 0 ${FOOTER_MARGIN} 0; }
+@page :first { margin-top: 0; }
+.cv-credit { display: none; }
+`;
+
+/**
+ * Prints an already-loaded CV document: one pass with no footer, and a second with the
+ * running footer only if the CV turned out to be longer than a page. Exported so the PDF
+ * quality checks print exactly the way a download does.
+ */
+export async function printCvPdf(
+  page: Page,
+  options: Pick<RenderOptions, 'cv' | 'customization' | 'branding'>,
+): Promise<PdfResult> {
+  const paper = PAPER[options.customization.paperSize];
+  const print = (footer: string | null) =>
+    page.pdf({
+      format: paper.puppeteerFormat,
+      printBackground: true,
+      // A margin and `preferCSSPageSize` disagree about who owns the page box; the CSS
+      // size wins only while there is no margin to reconcile it with.
+      preferCSSPageSize: footer === null,
+      margin: { top: '0', right: '0', bottom: footer === null ? '0' : FOOTER_MARGIN, left: '0' },
+      displayHeaderFooter: footer !== null,
+      headerTemplate: '<span></span>',
+      footerTemplate: footer ?? '<span></span>',
+      timeout: 30_000,
+    });
+
+  /*
+   * Two passes, and only when the second one is worth paying for.
+   *
+   * Whether a CV needs a page footer is not knowable until it has been paginated, and
+   * reserving the strip unconditionally would cost every single-page CV — the majority —
+   * 11mm of the page it just fitted onto. So: lay it out with no margin, and re-render
+   * only if it turned out to be long. The second render is authoritative, including its
+   * page count, because reserving the footer strip can itself push content over.
+   */
+  const first = Buffer.from(await print(null));
+  if (countPdfPages(first) <= 1) {
+    return { buffer: first, pageCount: 1, bytes: first.byteLength };
+  }
+
+  await page.addStyleTag({ content: CONTINUATION_CSS });
+  // "Curriculum Vitae" happens to be the same in all three, which is why it survives as a
+  // literal — but the page counter beside it does not, so the footer takes the language.
+  const name = fullName(options.cv) || 'Curriculum Vitae';
+  const credit = options.branding ? `${options.branding.label} · ${options.branding.url}` : null;
+  const second = Buffer.from(await print(footerTemplate(name, options.cv.language, credit)));
+  return { buffer: second, pageCount: countPdfPages(second), bytes: second.byteLength };
 }
 
 export async function renderCVPdf(options: RenderOptions): Promise<PdfResult> {
@@ -317,39 +389,7 @@ export async function renderCVPdf(options: RenderOptions): Promise<PdfResult> {
     await page.evaluate(() => document.fonts?.ready).catch(() => undefined);
     await page.emulateMediaType('print');
 
-    const print = (footer: string | null) =>
-      page.pdf({
-        format: paper.puppeteerFormat,
-        printBackground: true,
-        // A margin and `preferCSSPageSize` disagree about who owns the page box; the CSS
-        // size wins only while there is no margin to reconcile it with.
-        preferCSSPageSize: footer === null,
-        margin: { top: '0', right: '0', bottom: footer === null ? '0' : FOOTER_MARGIN, left: '0' },
-        displayHeaderFooter: footer !== null,
-        headerTemplate: '<span></span>',
-        footerTemplate: footer ?? '<span></span>',
-        timeout: 30_000,
-      });
-
-    /*
-     * Two passes, and only when the second one is worth paying for.
-     *
-     * Whether a CV needs a page footer is not knowable until it has been paginated, and
-     * reserving the strip unconditionally would cost every single-page CV — the majority —
-     * 11mm of the page it just fitted onto. So: lay it out with no margin, and re-render
-     * only if it turned out to be long. The second render is authoritative, including its
-     * page count, because reserving the footer strip can itself push content over.
-     */
-    const first = Buffer.from(await print(null));
-    if (countPdfPages(first) <= 1) {
-      return { buffer: first, pageCount: 1, bytes: first.byteLength };
-    }
-
-    // "Curriculum Vitae" happens to be the same in all three, which is why it survives as a
-    // literal — but the page counter beside it does not, so the footer takes the language.
-    const name = fullName(options.cv) || 'Curriculum Vitae';
-    const second = Buffer.from(await print(footerTemplate(name, options.cv.language)));
-    return { buffer: second, pageCount: countPdfPages(second), bytes: second.byteLength };
+    return await printCvPdf(page, options);
   } finally {
     // `disconnect` for a remote browser; `close` for one we launched.
     if (serverEnv().pdf.browserWSEndpoint) await browser.disconnect();
@@ -364,15 +404,34 @@ export function countPdfPages(buffer: Buffer): number {
   return matches ? matches.length : 1;
 }
 
-/** `amina-el-fassi-cv.pdf` — a filename a person is happy to see in their downloads. */
-export function pdfFileName(cv: CVData, title: string): string {
-  const name = fullName(cv) || title || 'cv';
-  const slug = name
+function fileSlug(value: string, keep: RegExp): string {
+  return value
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(keep, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 60);
-  return `${slug || 'cv'}-cv.pdf`;
+}
+
+/**
+ * `amina-el-fassi-cv.pdf` — a filename a person is happy to see in their downloads.
+ *
+ * ASCII only, for the plain `filename=` that every client reads. A name in a script with no
+ * Latin letters (محمد العلوي) used to collapse to `cv-cv.pdf`; it now falls back to the CV's
+ * title, and `pdfContentDisposition` carries the name itself in `filename*`.
+ */
+export function pdfFileName(cv: CVData, title: string): string {
+  const slug = fileSlug(fullName(cv), /[^a-z0-9]+/g) || fileSlug(title, /[^a-z0-9]+/g);
+  return slug ? `${slug}-cv.pdf` : 'cv.pdf';
+}
+
+/** The download header: an ASCII filename, plus the name in its own script when it has one. */
+export function pdfContentDisposition(cv: CVData, title: string): string {
+  const ascii = pdfFileName(cv, title);
+  const unicode = fileSlug(fullName(cv), /[^\p{L}\p{N}]+/gu);
+  const utf8 = unicode ? `${unicode}-cv.pdf` : ascii;
+  return utf8 === ascii
+    ? `attachment; filename="${ascii}"`
+    : `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(utf8)}`;
 }

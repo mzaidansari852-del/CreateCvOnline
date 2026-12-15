@@ -61,7 +61,7 @@ export default function ElegantSerif({ cv, customization: c }: CVTemplateProps) 
   const frame = tint(accent, 0.5);
   const hair = tint(accent, 0.45);
   const muted = mutedOn(c.textColor, 0.34);
-  const tracking = c.headingCase === 'uppercase' ? '0.24em' : headingTracking(c);
+  const tracking = c.headingCase === 'uppercase' ? '0.1em' : headingTracking(c);
   const sections = visibleSections(cv);
 
   return (
@@ -98,7 +98,7 @@ export default function ElegantSerif({ cv, customization: c }: CVTemplateProps) 
               lineHeight: 1.2,
               fontWeight: headingWeight(c, 400),
               textTransform: 'uppercase',
-              letterSpacing: '0.12em',
+              letterSpacing: '0.1em',
               color: c.secondaryColor,
             }}
           >

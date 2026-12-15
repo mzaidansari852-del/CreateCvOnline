@@ -82,7 +82,7 @@ export default function CorporateExecutive({ cv, customization: c }: CVTemplateP
               lineHeight: 1.2,
               fontWeight: headingWeight(c, 600),
               textTransform: 'uppercase',
-              ...centredTracking('0.16em'),
+              ...centredTracking('0.1em'),
               color: c.secondaryColor,
             }}
           >
@@ -95,7 +95,7 @@ export default function CorporateExecutive({ cv, customization: c }: CVTemplateP
                 fontSize: '0.92em',
                 fontWeight: bodyWeight(c, 600),
                 textTransform: 'uppercase',
-                letterSpacing: '0.2em',
+                letterSpacing: '0.1em',
                 color: accentText,
               }}
             >

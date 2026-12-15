@@ -5,7 +5,7 @@ import { getCV, recordCVDownload } from '@/lib/db/cvs';
 import { recordDownload } from '@/lib/db/users';
 import { assertCanDownload, assertCanUseTemplate } from '@/lib/entitlements';
 import { effectivePlan } from '@/lib/plans';
-import { PdfUnavailableError, pdfFileName, renderCVPdf } from '@/lib/pdf/render';
+import { PdfUnavailableError, pdfContentDisposition, renderCVPdf } from '@/lib/pdf/render';
 import { site } from '@/lib/site';
 
 export const runtime = 'nodejs';
@@ -64,7 +64,7 @@ export const GET = authedRoute<Params>(
         status: 200,
         headers: {
           'Content-Type': 'application/pdf',
-          'Content-Disposition': `attachment; filename="${pdfFileName(cv.data, cv.title)}"`,
+          'Content-Disposition': pdfContentDisposition(cv.data, cv.title),
           'Content-Length': String(buffer.byteLength),
           'Cache-Control': 'private, no-store',
           'X-PDF-Pages': String(pageCount),

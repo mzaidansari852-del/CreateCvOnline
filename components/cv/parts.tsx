@@ -1013,7 +1013,7 @@ export function SkillsContent(props: PartProps & { columns?: number; display?: s
         {display === 'dots' ? (
           <LevelDots surface={surface} filled={skillDots(skill.level)} accent={accent} />
         ) : (
-          <span style={{ color: muted, fontSize: '0.82em' }}>{skillLabel(skill.level)}</span>
+          <span style={{ color: muted, fontSize: '0.82em' }}>{skillLabel(skill.level, cv.language)}</span>
         )}
       </div>
       {display === 'bars' ? (
@@ -1077,7 +1077,7 @@ export function LanguagesContent(props: PartProps) {
           <div key={item.id} className="cv-block">
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.6em' }}>
               <span style={{ color }}>{item.name}</span>
-              <span style={{ color: muted, fontSize: '0.82em' }}>{languageLabel(item.level)}</span>
+              <span style={{ color: muted, fontSize: '0.82em' }}>{languageLabel(item.level, cv.language)}</span>
             </div>
             <div style={{ marginTop: '0.2em' }}>
               <LevelBar surface={surface} percent={languagePercent(item.level)} accent={accent} />
@@ -1122,7 +1122,7 @@ export function LanguagesContent(props: PartProps) {
         {items.map((item) => (
           <div key={item.id} className="cv-block">
             <span style={{ color, fontWeight: secondaryWeight }}>{item.name}</span>
-            <span style={{ color: muted }}> — {languageLabel(item.level)}</span>
+            <span style={{ color: muted }}> — {languageLabel(item.level, cv.language)}</span>
           </div>
         ))}
       </div>
@@ -1138,7 +1138,7 @@ export function LanguagesContent(props: PartProps) {
           style={{ display: 'flex', justifyContent: 'space-between', gap: '0.6em' }}
         >
           <span style={{ color }}>{item.name}</span>
-          <span style={{ color: muted, fontSize: '0.9em' }}>{languageLabel(item.level)}</span>
+          <span style={{ color: muted, fontSize: '0.9em' }}>{languageLabel(item.level, cv.language)}</span>
         </div>
       ))}
     </div>
@@ -1990,12 +1990,14 @@ export function ContactList({
           style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4em', minWidth: 0 }}
         >
           {icons ? <ContactIcon name={entry.icon} size="1em" color={iconColor ?? accent} /> : null}
+          {/* `anywhere`, not `break-word`: only `anywhere` lowers the min-content width, and a
+              flex item cannot shrink below that, so a long unbroken URL ran off the page. */}
           {entry.href ? (
-            <a href={entry.href} style={{ color: 'inherit' }}>
+            <a href={entry.href} style={{ color: 'inherit', minWidth: 0, overflowWrap: 'anywhere' }}>
               {entry.label}
             </a>
           ) : (
-            <span>{entry.label}</span>
+            <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{entry.label}</span>
           )}
         </span>
       ))}

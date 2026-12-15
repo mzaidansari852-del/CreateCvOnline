@@ -139,13 +139,15 @@ export default function Developer({ cv, customization: c }: CVTemplateProps) {
                 <h2
                   className="cv-section-title"
                   style={{
-                    fontSize: '0.96em',
+                    fontSize: '0.78em',
                     fontWeight: headingWeight(c, 700),
-                    // Small caps keep the sidebar quieter than the chevroned main headings
-                    // while still reading as a heading at any heading-case setting.
-                    fontVariantCaps: 'all-small-caps',
+                    // Small capitals keep the sidebar quieter than the chevroned main headings
+                    // while still reading as a heading at any heading-case setting. Drawn as
+                    // capitals at a smaller size, not `all-small-caps`: few faces have real
+                    // small caps, and Chromium's synthesised ones print letter by letter, so
+                    // the PDF read back as "S K I L L S".
                     color: c.secondaryColor,
-                    textTransform: headingTransform(c),
+                    textTransform: 'uppercase',
                     letterSpacing: headingTracking(c),
                     marginBottom: '0.4em',
                   }}

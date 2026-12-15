@@ -519,8 +519,28 @@ export function skillPercent(level: SkillLevel): number {
 export function skillDots(level: SkillLevel): number {
   return SKILL_LEVEL_MAP.get(level)?.dots ?? 4;
 }
-export function skillLabel(level: SkillLevel): string {
-  return SKILL_LEVEL_MAP.get(level)?.label ?? 'Advanced';
+/**
+ * The level words a CV prints, per document language. A French CV used to read
+ * "Python — Advanced" and "Arabe — Native / bilingual": the one English phrase in an
+ * otherwise French document. English stays in `SKILL_LEVELS` / `LANGUAGE_LEVELS`, which the
+ * editor and the importer also read; these tables only cover the other languages.
+ */
+const SKILL_LEVEL_WORDS: Partial<Record<Locale, Record<SkillLevel, string>>> = {
+  fr: { beginner: 'Débutant', elementary: 'Notions', intermediate: 'Intermédiaire', advanced: 'Avancé', expert: 'Expert' },
+  de: { beginner: 'Anfänger', elementary: 'Grundkenntnisse', intermediate: 'Gute Kenntnisse', advanced: 'Fortgeschritten', expert: 'Experte' },
+  nl: { beginner: 'Beginner', elementary: 'Basis', intermediate: 'Gemiddeld', advanced: 'Gevorderd', expert: 'Expert' },
+};
+
+const LANGUAGE_LEVEL_WORDS: Partial<Record<Locale, Record<LanguageLevel, string>>> = {
+  fr: { elementary: 'Notions', 'limited-working': 'Intermédiaire', 'professional-working': 'Professionnel', 'full-professional': 'Courant', native: 'Langue maternelle' },
+  de: { elementary: 'Grundkenntnisse', 'limited-working': 'Gute Kenntnisse', 'professional-working': 'Fließend', 'full-professional': 'Verhandlungssicher', native: 'Muttersprache' },
+  nl: { elementary: 'Basiskennis', 'limited-working': 'Redelijk', 'professional-working': 'Goed', 'full-professional': 'Vloeiend', native: 'Moedertaal' },
+};
+
+export function skillLabel(level: SkillLevel, locale: Locale = 'en'): string {
+  return (
+    SKILL_LEVEL_WORDS[locale]?.[level] ?? SKILL_LEVEL_MAP.get(level)?.label ?? skillLabel('advanced', locale)
+  );
 }
 
 export const LANGUAGE_LEVELS: {
@@ -538,8 +558,12 @@ export const LANGUAGE_LEVELS: {
 
 const LANGUAGE_LEVEL_MAP = new Map(LANGUAGE_LEVELS.map((level) => [level.value, level]));
 
-export function languageLabel(level: LanguageLevel): string {
-  return LANGUAGE_LEVEL_MAP.get(level)?.label ?? 'Professional working';
+export function languageLabel(level: LanguageLevel, locale: Locale = 'en'): string {
+  return (
+    LANGUAGE_LEVEL_WORDS[locale]?.[level] ??
+    LANGUAGE_LEVEL_MAP.get(level)?.label ??
+    languageLabel('professional-working', locale)
+  );
 }
 export function languagePercent(level: LanguageLevel): number {
   return LANGUAGE_LEVEL_MAP.get(level)?.percent ?? 70;

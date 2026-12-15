@@ -3,7 +3,6 @@ import {
   accentOn,
   bodyWeight,
   displayName,
-  headingTracking,
   headingTransform,
   headingWeight,
   mutedOn,
@@ -101,7 +100,7 @@ export default function ArtDirector({ cv, customization: c }: CVTemplateProps) {
                 marginTop: '0.45em',
                 fontSize: '0.82em',
                 fontWeight: bodyWeight(c, 600),
-                letterSpacing: '0.26em',
+                letterSpacing: '0.1em',
                 textTransform: 'uppercase',
                 color: bandMuted,
               }}
@@ -148,7 +147,7 @@ export default function ArtDirector({ cv, customization: c }: CVTemplateProps) {
             className="cv-section"
             style={{
               display: 'grid',
-              gridTemplateColumns: '7em minmax(0, 1fr)',
+              gridTemplateColumns: '8em minmax(0, 1fr)',
               columnGap: '1.6em',
               alignItems: 'start',
               marginTop: index === 0 ? 0 : `${c.sectionSpacing * 1.4}px`,
@@ -164,11 +163,13 @@ export default function ArtDirector({ cv, customization: c }: CVTemplateProps) {
                 lineHeight: 1.45,
                 color: accentText,
                 textTransform: headingTransform(c),
-                letterSpacing: headingTracking(c),
+                // Tighter than the shared tracking so one long word ("PROFESSIONNELLE")
+                // fits the gutter whole: no hyphenation, which PDF readers and
+                // applicant-tracking systems read back as two words.
+                letterSpacing: '0.05em',
                 paddingTop: '0.35em',
-                // Long labels lean into the gutter gap instead of breaking mid-word.
                 overflowWrap: 'normal',
-                hyphens: 'auto',
+                hyphens: 'manual',
               }}
             >
               {section.label}

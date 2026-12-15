@@ -1,5 +1,5 @@
 import { ContactList, SectionContent } from '@/components/cv/parts';
-import { accentOn, displayName, headingTracking, headingTransform, headingWeight, tint } from '@/lib/cv/format';
+import { accentOn, displayName, headingTransform, headingWeight, tint } from '@/lib/cv/format';
 import { visibleSections } from '@/lib/cv/sections';
 import type { CVTemplateProps, TemplateMeta } from '@/types/cv';
 
@@ -42,7 +42,10 @@ export const meta: TemplateMeta = {
  * the single left edge the whole document is built on. Wide enough that an uppercase
  * heading with the user's tracking applied stays on one or two whole words.
  */
-const GUTTER = '6.7em';
+const GUTTER = '8em';
+
+/** Tighter than the shared tracking, so a long word ("PROFESSIONNELLE") fits the gutter whole. */
+const GUTTER_TRACKING = '0.04em';
 
 /**
  * Traditional CV — a hanging-indent document.
@@ -114,7 +117,7 @@ export default function Traditional({ cv, customization: c }: CVTemplateProps) {
               lineHeight: 1.34,
               paddingTop: '0.3em',
               textTransform: headingTransform(c),
-              letterSpacing: headingTracking(c),
+              letterSpacing: GUTTER_TRACKING,
               color: c.secondaryColor,
               // Wrap between words only: a broken word in the margin reads as a typo.
               overflowWrap: 'normal',

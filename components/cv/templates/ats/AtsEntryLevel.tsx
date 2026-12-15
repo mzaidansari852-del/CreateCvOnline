@@ -57,7 +57,7 @@ export default function AtsEntryLevel({ cv, customization: c }: CVTemplateProps)
   const accent = c.accentColor;
   const sections = visibleSections(cv);
   const spacing = c.sectionSpacing * 0.75;
-  const tracking = c.headingCase === 'uppercase' ? '0.18em' : headingTracking(c);
+  const tracking = c.headingCase === 'uppercase' ? '0.1em' : headingTracking(c);
 
   return (
     <div style={{ padding: c.pageMargin }}>

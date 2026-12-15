@@ -101,7 +101,7 @@ export default function Editorial({ cv, customization: c }: CVTemplateProps) {
               fontSize: '0.9em',
               fontWeight: bodyWeight(c, 600),
               textTransform: 'uppercase',
-              letterSpacing: '0.18em',
+              letterSpacing: '0.1em',
               color: accentText,
             }}
           >
@@ -135,7 +135,7 @@ export default function Editorial({ cv, customization: c }: CVTemplateProps) {
               fontWeight: headingWeight(c, 700),
               textAlign: 'center',
               textTransform: 'uppercase',
-              ...centredTracking('0.22em'),
+              ...centredTracking('0.1em'),
               color: muted,
               marginBottom: '0.5em',
             }}

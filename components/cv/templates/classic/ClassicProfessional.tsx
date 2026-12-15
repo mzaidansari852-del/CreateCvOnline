@@ -68,7 +68,7 @@ export default function ClassicProfessional({ cv, customization: c }: CVTemplate
             lineHeight: 1.16,
             fontWeight: headingWeight(c, 600),
             textTransform: 'uppercase',
-            ...centredTracking('0.15em'),
+            ...centredTracking('0.1em'),
             color: c.secondaryColor,
           }}
         >

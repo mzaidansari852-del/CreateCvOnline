@@ -86,7 +86,7 @@ export default function FunctionalCV({ cv, customization: c }: CVTemplateProps) 
               fontWeight: headingWeight(c, 400),
               color: accentText,
               textTransform: 'uppercase',
-              ...centredTracking('0.14em'),
+              ...centredTracking('0.1em'),
             }}
           >
             {cv.personal.title}

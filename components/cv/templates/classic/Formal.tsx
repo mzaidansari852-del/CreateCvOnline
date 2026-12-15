@@ -1,3 +1,4 @@
+import { contactHeading } from '@/lib/i18n/cv-labels';
 import { contactEntries, ContactList, SectionContent } from '@/components/cv/parts';
 import {
   bodyWeight,
@@ -103,7 +104,7 @@ export default function Formal({ cv, customization: c }: CVTemplateProps) {
         <aside style={{ borderRight: `1px solid ${rule}`, paddingRight: '1.2em' }}>
           {hasContact ? (
             <div>
-              <FormalHeading label="Contact" c={c} color={c.secondaryColor} />
+              <FormalHeading label={contactHeading(cv.language)} c={c} color={c.secondaryColor} />
               <ContactList
                 cv={cv}
                 accent={accent}

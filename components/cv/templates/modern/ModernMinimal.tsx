@@ -65,7 +65,7 @@ export default function ModernMinimal({ cv, customization: c }: CVTemplateProps)
             fontSize: '2.75em',
             lineHeight: 1.18,
             fontWeight: headingWeight(c, 500),
-            ...centredTracking('0.15em'),
+            ...centredTracking('0.1em'),
             color: c.textColor,
           }}
         >
@@ -78,7 +78,7 @@ export default function ModernMinimal({ cv, customization: c }: CVTemplateProps)
               marginTop: '0.9em',
               fontSize: '0.86em',
               fontWeight: bodyWeight(c, 400),
-              letterSpacing: '0.26em',
+              letterSpacing: '0.1em',
               textTransform: 'uppercase',
               color: muted,
             }}

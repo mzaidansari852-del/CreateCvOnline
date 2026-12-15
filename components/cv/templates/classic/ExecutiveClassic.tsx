@@ -82,7 +82,7 @@ export default function ExecutiveClassic({ cv, customization: c }: CVTemplatePro
               lineHeight: 1.12,
               fontWeight: headingWeight(c, 600),
               textTransform: 'uppercase',
-              ...centredTracking('0.18em'),
+              ...centredTracking('0.1em'),
               color: c.secondaryColor,
               minWidth: 0,
             }}
@@ -95,7 +95,7 @@ export default function ExecutiveClassic({ cv, customization: c }: CVTemplatePro
                 textAlign: 'right',
                 fontSize: '0.98em',
                 fontWeight: bodyWeight(c, 600),
-                letterSpacing: '0.14em',
+                letterSpacing: '0.1em',
                 textTransform: 'uppercase',
                 color: accentText,
                 minWidth: 0,
@@ -141,7 +141,7 @@ export default function ExecutiveClassic({ cv, customization: c }: CVTemplatePro
                   textAlign: 'center',
                   fontSize: '0.76em',
                   fontWeight: headingWeight(c, 600),
-                  ...centredTracking('0.3em'),
+                  ...centredTracking('0.1em'),
                   textTransform: headingTransform(c),
                   color: muted,
                 }}

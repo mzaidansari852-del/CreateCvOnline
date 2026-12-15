@@ -88,7 +88,7 @@ export default function CreativeAts({ cv, customization: c }: CVTemplateProps) {
               fontSize: '0.92em',
               fontWeight: bodyWeight(c, 700),
               textTransform: 'uppercase',
-              letterSpacing: '0.22em',
+              letterSpacing: '0.1em',
               color: accentText,
             }}
           >

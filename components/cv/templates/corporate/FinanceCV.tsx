@@ -95,7 +95,7 @@ export default function FinanceCV({ cv, customization: c }: CVTemplateProps) {
                 fontWeight: bodyWeight(c, 600),
                 color: accentText,
                 textTransform: 'uppercase',
-                letterSpacing: '0.12em',
+                letterSpacing: '0.1em',
               }}
             >
               {cv.personal.title}

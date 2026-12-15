@@ -100,7 +100,7 @@ export default function ModernElegant({ cv, customization: c }: CVTemplateProps)
                 marginTop: '0.55em',
                 fontSize: '0.86em',
                 fontWeight: bodyWeight(c, 600),
-                letterSpacing: '0.28em',
+                letterSpacing: '0.1em',
                 textTransform: 'uppercase',
                 color: accentText,
               }}

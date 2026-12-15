@@ -38,10 +38,24 @@ export const CV_DOCUMENT_CSS = `
 .cv-page ul, .cv-page ol { list-style: none; }
 .cv-page a { color: inherit; text-decoration: none; }
 .cv-page img { max-width: 100%; }
+/* Each paragraph takes its direction from its own first letter, so an Arabic line in a
+   French or German CV ends with its full stop on the left, where Arabic puts it. */
+.cv-page p, .cv-page li { unicode-bidi: plaintext; }
+/* Kerning inside letter-spaced text opens a gap at pairs like "LA" or "RA" that PDF readers,
+   applicant-tracking systems among them, take for a space: "L ANGUAGES", "AMR ANI". */
+.cv-page [style*="letter-spacing"] { font-kerning: none; }
 .cv-block { break-inside: avoid; page-break-inside: avoid; }
 .cv-allow-break { break-inside: auto; page-break-inside: auto; }
 .cv-section { break-inside: auto; }
-.cv-section-title { break-after: avoid; page-break-after: avoid; }
+.cv-section-title { break-after: avoid; page-break-after: avoid; break-inside: avoid; page-break-inside: avoid; }
+/* Keep a heading with its first entry. Chromium ignores break-after on an inline-level
+   box, and several templates draw the title as an inline-block pill, so the element after
+   the title also refuses a break before it. Not in a grid section (title in a gutter
+   beside its content): there "avoid" spread over the row and pushed whole sections onto
+   the next page: Traditional and Consultant printed page 1 with only the header on it. */
+.cv-section-title + *, .cv-section > :first-child + * { break-before: avoid; page-break-before: avoid; }
+.cv-section[style*="display:grid"] > *,
+.cv-section[style*="display:grid"] .cv-section-title { break-before: auto; break-after: auto; page-break-before: auto; page-break-after: auto; }
 `.trim();
 
 /**

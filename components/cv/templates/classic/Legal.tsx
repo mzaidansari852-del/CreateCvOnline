@@ -69,7 +69,7 @@ export default function Legal({ cv, customization: c }: CVTemplateProps) {
               lineHeight: 1.2,
               fontWeight: headingWeight(c, 700),
               textTransform: 'uppercase',
-              ...centredTracking('0.2em'),
+              ...centredTracking('0.1em'),
               color: c.secondaryColor,
             }}
           >

@@ -95,7 +95,7 @@ export default function BankingCV({ cv, customization: c }: CVTemplateProps) {
               fontWeight: bodyWeight(c, 600),
               color: bandMuted,
               textTransform: 'uppercase',
-              letterSpacing: '0.16em',
+              letterSpacing: '0.1em',
             }}
           >
             {cv.personal.title}

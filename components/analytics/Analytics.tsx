@@ -30,6 +30,9 @@ interface GtagWindow extends Window {
  */
 export function Analytics() {
   const measurementId = publicEnv.gaMeasurementId;
+  const adsId = publicEnv.googleAdsId;
+  // One gtag.js serves both: it is loaded for whichever id exists, and `config` adds the other.
+  const tagId = measurementId ?? adsId;
   const pathname = usePathname();
   const searchParams = useSearchParams();
   // The choice lives in a cookie the server never reads, so it is `null` until hydration.
@@ -61,9 +64,10 @@ export function Analytics() {
    * Google's script arrives.
    */
   useEffect(() => {
-    if (!granted || !measurementId) return;
+    if (!granted || !tagId) return;
     const win = window as GtagWindow;
-    if (win.__cvoGaConfigured === measurementId) return;
+    const key = [measurementId, adsId].join('|');
+    if (win.__cvoGaConfigured === key) return;
     win.dataLayer = win.dataLayer ?? [];
     win.gtag = function gtag() {
       // gtag requires the `arguments` object itself, not an array copy.
@@ -71,9 +75,15 @@ export function Analytics() {
       win.dataLayer!.push(arguments);
     };
     win.gtag('js', new Date());
-    win.gtag('config', measurementId, { send_page_view: false, anonymize_ip: true });
-    win.__cvoGaConfigured = measurementId;
-  }, [granted, measurementId]);
+    // Conversion measurement only: no remarketing lists, no ad personalisation, as the
+    // cookie policy promises.
+    win.gtag('set', 'allow_ad_personalization_signals', false);
+    if (measurementId) {
+      win.gtag('config', measurementId, { send_page_view: false, anonymize_ip: true });
+    }
+    if (adsId) win.gtag('config', adsId);
+    win.__cvoGaConfigured = key;
+  }, [granted, tagId, measurementId, adsId]);
 
   useEffect(() => {
     if (!granted || !measurementId) return;
@@ -81,11 +91,11 @@ export function Analytics() {
     trackPageView(query ? `${pathname}?${query}` : pathname);
   }, [granted, measurementId, pathname, searchParams]);
 
-  if (!granted || !measurementId) return null;
+  if (!granted || !tagId) return null;
 
   return (
     <Script
-      src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
+      src={`https://www.googletagmanager.com/gtag/js?id=${tagId}`}
       strategy="afterInteractive"
     />
   );

@@ -75,10 +75,11 @@ const SECTIONS: LegalSection[] = [
           konfiguriert hat.
         </p>
         <p>
-          Wir setzen keine Werbe-Cookies, keine Social-Media-Pixel und keine
-          seitenübergreifenden Tracker. Freiwillig ist nur die Reichweitenmessung (Google
-          Analytics), und sie startet erst, wenn Sie im Cookie-Banner auf „Akzeptieren“
-          klicken.
+          Hier wird keine Werbung angezeigt, und wir nutzen weder Retargeting noch
+          Social-Media-Pixel. Freiwillig sind zwei Dinge: die Reichweitenmessung (Google
+          Analytics) und die Conversion-Messung von Google Ads, die zeigt, welche unserer
+          Anzeigen zu einer Registrierung geführt hat. Beide starten erst, wenn Sie im
+          Cookie-Banner auf „Akzeptieren“ klicken.
         </p>
       </>
     ),
@@ -219,16 +220,23 @@ const SECTIONS: LegalSection[] = [
             {
               name: '_ga',
               purpose:
-                'Google Analytics: unterscheidet einen Browser vom anderen. Nur vorhanden, wenn der Betreiber eine Mess-ID konfiguriert hat.',
+                'Google Analytics: unterscheidet einen Browser vom anderen. Wird nur nach Ihrer Zustimmung im Cookie-Banner gesetzt.',
               type: 'Eigenes Cookie · Reichweitenmessung · freiwillig',
               duration: 'Google-Standard, etwa 2 Jahre',
             },
             {
               name: '_ga_<Mess-ID>',
               purpose:
-                'Google Analytics: hält den Sitzungsstatus der Messung. Nur vorhanden, wenn der Betreiber eine Mess-ID konfiguriert hat.',
+                'Google Analytics: hält den Sitzungsstatus der Messung. Wird nur nach Ihrer Zustimmung im Cookie-Banner gesetzt.',
               type: 'Eigenes Cookie · Reichweitenmessung · freiwillig',
               duration: 'Google-Standard, etwa 2 Jahre',
+            },
+            {
+              name: '_gcl_au',
+              purpose:
+                'Google Ads: verknüpft einen Besuch über eine unserer Anzeigen mit einer späteren Registrierung, damit wir sehen, welche Anzeigen wirken. Wird nur nach Ihrer Zustimmung im Cookie-Banner gesetzt.',
+              type: 'Eigenes Cookie · Werbemessung · optional',
+              duration: '90 Tage',
             },
             {
               name: 'Kein Zahlungs-Cookie',
@@ -303,8 +311,8 @@ export default function GermanCookiePolicyPage() {
           nichts.
         </>,
         <>
-          Keine Werbe-Cookies, keine Social-Media-Pixel, keine seitenübergreifenden Tracker.
-          Die Reichweitenmessung startet nur, wenn Sie im Cookie-Banner zustimmen.
+          Keine angezeigte Werbung, kein Retargeting, keine Social-Media-Pixel. Google Analytics
+          und Google Ads starten nur, wenn Sie im Cookie-Banner zustimmen.
         </>,
         <>Auf dieser Website wird kein Zahlungs-Cookie gesetzt; bezahlt wird auf paypal.com.</>,
         <>Die Inhalte Ihrer Lebensläufe gehen an kein Analysewerkzeug.</>,

@@ -29,7 +29,9 @@ export const CONSENT_OPEN_EVENT = 'cvo:consent-open';
 
 /** Whether any analytics is configured — the only case where consent is needed. */
 export function analyticsConfigured(): boolean {
-  return Boolean(publicEnv.gaMeasurementId || publicEnv.firebase.measurementId);
+  return Boolean(
+    publicEnv.gaMeasurementId || publicEnv.googleAdsId || publicEnv.firebase.measurementId,
+  );
 }
 
 export function readConsent(): AnalyticsConsent | null {
@@ -70,7 +72,10 @@ export function deleteAnalyticsCookies(): void {
   const names = document.cookie
     .split('; ')
     .map((pair) => pair.split('=')[0] ?? '')
-    .filter((name) => name === '_ga' || name.startsWith('_ga_') || name === '_gid');
+    .filter(
+      (name) =>
+        name === '_ga' || name.startsWith('_ga_') || name === '_gid' || name.startsWith('_gcl_'),
+    );
   const parts = window.location.hostname.split('.');
   const domains = [''];
   for (let i = 0; i < parts.length - 1; i += 1) domains.push(`; Domain=.${parts.slice(i).join('.')}`);

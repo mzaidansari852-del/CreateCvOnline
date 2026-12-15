@@ -92,9 +92,11 @@ const SECTIONS: LegalSection[] = [
           broadly.
         </p>
         <p>
-          There is no advertising network here, no re-targeting pixel, no social embed and no
-          third-party tag manager. If you block everything optional, the product still works
-          in full.
+          There is no ad network showing ads here, no re-targeting pixel and no social embed.
+          The one advertising tool is Google Ads conversion measurement: if you accept
+          cookies, Google Ads can tell which of our own ads led to a sign-up. It is optional
+          like analytics, and if you block everything optional the product still works in
+          full.
         </p>
       </>
     ),
@@ -314,6 +316,13 @@ const SECTIONS: LegalSection[] = [
               duration: 'Google default, approximately 2 years',
             },
             {
+              name: '_gcl_au',
+              purpose:
+                'Google Ads: links a visit that came from one of our ads to a later sign-up, so we can see which ads work. Only set after you accept cookies in the banner.',
+              type: 'First-party cookie · advertising measurement · optional',
+              duration: '90 days',
+            },
+            {
               name: 'No payment cookie',
               purpose:
                 'The checkout page shows PayPal’s buttons and card form, served from paypal.com in PayPal’s own frames. PayPal sets its own cookies on its own domain while you pay — checkout progress, fraud and risk checks — governed by PayPal’s policy. No payment cookie is set on this domain.',
@@ -395,8 +404,8 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           If we add a cookie, this page changes before the cookie ships, and the &ldquo;last
-          updated&rdquo; date at the top changes with it. We have no plans to add advertising
-          or re-targeting cookies; if that ever changed it would be a material change and we
+          updated&rdquo; date at the top changes with it. We have no plans to add re-targeting
+          or ad-network cookies; if that ever changed it would be a material change and we
           would say so plainly rather than quietly editing a table.
         </p>
         <p>
@@ -433,8 +442,9 @@ export default function CookiePolicyPage() {
           and is never sent in a network request.
         </>,
         <>
-          <strong>No advertising, no re-targeting, no tracking pixels, no social embeds.</strong>{' '}
-          Block everything optional and the product still works in full.
+          <strong>No ads shown, no re-targeting, no social embeds.</strong> Google Analytics
+          and Google Ads conversion measurement run only if you accept them. Block everything
+          optional and the product still works in full.
         </>,
       ]}
       sections={SECTIONS}

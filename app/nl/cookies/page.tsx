@@ -74,9 +74,11 @@ const SECTIONS: LegalSection[] = [
           ingesteld.
         </p>
         <p>
-          We gebruiken geen advertentiecookies, geen social-mediapixels en geen trackers over
-          sites heen. Alleen de bezoekersstatistieken (Google Analytics) zijn optioneel, en die
-          starten pas als je in de cookiebanner op “Accepteren” klikt.
+          Er worden hier geen advertenties getoond, en we gebruiken geen retargeting of
+          social-mediapixels. Twee dingen zijn optioneel: bezoekersstatistieken (Google
+          Analytics) en de conversiemeting van Google Ads, die laat zien welke van onze
+          advertenties tot een aanmelding leidde. Ze starten pas als je in de cookiebanner op
+          “Accepteren” klikt.
         </p>
       </>
     ),
@@ -217,16 +219,23 @@ const SECTIONS: LegalSection[] = [
             {
               name: '_ga',
               purpose:
-                'Google Analytics: onderscheidt de ene browser van de andere. Alleen aanwezig als de exploitant een meet-id heeft ingesteld.',
+                'Google Analytics: onderscheidt de ene browser van de andere. Wordt alleen geplaatst na je toestemming in de cookiebanner.',
               type: 'Eigen cookie · statistieken · optioneel',
               duration: 'Standaard van Google, ongeveer 2 jaar',
             },
             {
               name: '_ga_<meet-id>',
               purpose:
-                'Google Analytics: houdt de sessiestatus van de meting bij. Alleen aanwezig als de exploitant een meet-id heeft ingesteld.',
+                'Google Analytics: houdt de sessiestatus van de meting bij. Wordt alleen geplaatst na je toestemming in de cookiebanner.',
               type: 'Eigen cookie · statistieken · optioneel',
               duration: 'Standaard van Google, ongeveer 2 jaar',
+            },
+            {
+              name: '_gcl_au',
+              purpose:
+                'Google Ads: koppelt een bezoek via een van onze advertenties aan een latere aanmelding, zodat we zien welke advertenties werken. Wordt alleen geplaatst na je toestemming in de cookiebanner.',
+              type: 'Eigen cookie · advertentiemeting · optioneel',
+              duration: '90 dagen',
             },
             {
               name: 'Geen betaalcookie',
@@ -300,8 +309,8 @@ export default function DutchCookiePolicyPage() {
           standaard.
         </>,
         <>
-          Geen advertentiecookies, geen social-mediapixels, geen trackers over sites heen.
-          Bezoekersstatistieken starten alleen als je ze accepteert in de cookiebanner.
+          Geen getoonde advertenties, geen retargeting, geen social-mediapixels. Google Analytics
+          en Google Ads starten alleen als je ze accepteert in de cookiebanner.
         </>,
         <>Op deze site wordt geen betaalcookie geplaatst; er wordt betaald op paypal.com.</>,
         <>De inhoud van je cv’s gaat naar geen enkele statistiektool.</>,

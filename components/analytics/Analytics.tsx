@@ -74,14 +74,24 @@ export function Analytics() {
       // eslint-disable-next-line prefer-rest-params
       win.dataLayer!.push(arguments);
     };
+    /*
+     * Conversion measurement only: no remarketing lists, no ad personalisation, as the
+     * cookie policy promises. Consent Mode's `ad_personalization` is the switch Google's
+     * Ads tag honours on every request (`npa=1`); the older setting alone still let its
+     * first config hits through as personalised. Both must come before `js`/`config`.
+     */
+    win.gtag('consent', 'default', {
+      ad_storage: 'granted',
+      analytics_storage: 'granted',
+      ad_user_data: 'granted',
+      ad_personalization: 'denied',
+    });
+    win.gtag('set', { allow_ad_personalization_signals: false });
     win.gtag('js', new Date());
-    // Conversion measurement only: no remarketing lists, no ad personalisation, as the
-    // cookie policy promises.
-    win.gtag('set', 'allow_ad_personalization_signals', false);
     if (measurementId) {
       win.gtag('config', measurementId, { send_page_view: false, anonymize_ip: true });
     }
-    if (adsId) win.gtag('config', adsId);
+    if (adsId) win.gtag('config', adsId, { allow_ad_personalization_signals: false });
     win.__cvoGaConfigured = key;
   }, [granted, tagId, measurementId, adsId]);
 

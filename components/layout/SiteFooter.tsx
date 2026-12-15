@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { CookieSettingsButton } from '@/components/analytics/ConsentBanner';
 import { Logo } from '@/components/brand/Logo';
 import { footerNav, site } from '@/lib/site';
 import { CHROME, FOOTER, NAV_CATEGORIES } from '@/lib/i18n/nav';
@@ -14,6 +15,14 @@ import {
   categoryPath,
   templatesByCategory,
 } from '@/lib/cv/template-registry';
+
+/** Reopens the consent banner. Rendered only when analytics is configured. */
+const COOKIE_SETTINGS = {
+  en: 'Cookie settings',
+  fr: 'Paramètres des cookies',
+  de: 'Cookie-Einstellungen',
+  nl: 'Cookie-instellingen',
+} as const;
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
@@ -126,7 +135,11 @@ export function SiteFooter() {
 
         <div className="mt-8 flex flex-col gap-4 border-t border-ink-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[13px] text-ink-500">
-            © {year} {site.legalName}. {copy.rights}
+            © {year} {site.legalName}. {copy.rights}{' '}
+            <CookieSettingsButton
+              label={COOKIE_SETTINGS[locale]}
+              className="ml-1 underline underline-offset-2 hover:text-ink-800"
+            />
           </p>
           <p className="text-[13px] text-ink-500">
             {site.domain} — {copy.strapline}

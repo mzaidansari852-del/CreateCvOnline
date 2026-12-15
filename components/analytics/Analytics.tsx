@@ -1,49 +1,92 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import Script from 'next/script';
 
 import { publicEnv } from '@/lib/env';
 import { initFirebaseAnalytics } from '@/lib/firebase/client';
+import {
+  CONSENT_CHANGED_EVENT,
+  deleteAnalyticsCookies,
+  readConsent,
+  subscribeConsent,
+} from '@/lib/analytics/consent';
 import { trackPageView } from '@/lib/analytics/events';
+
+interface GtagWindow extends Window {
+  gtag?: (...args: unknown[]) => void;
+  dataLayer?: unknown[];
+  __cvoGaConfigured?: string;
+}
 
 /**
  * Analytics bootstrap.
  *
- * Renders nothing and loads nothing unless a measurement id is configured, so a fresh
- * clone of the project ships zero third-party requests until the operator opts in.
+ * Loads nothing unless a measurement id is configured **and** the visitor pressed Accept in
+ * the consent banner (`lib/analytics/consent.ts`). Until then no Google script is fetched
+ * and no analytics cookie is set. Accepting starts it on the spot, without a reload;
+ * declining afterwards deletes its cookies and reloads the page to unload the script.
  */
 export function Analytics() {
   const measurementId = publicEnv.gaMeasurementId;
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  // The choice lives in a cookie the server never reads, so it is `null` until hydration.
+  const granted = useSyncExternalStore(subscribeConsent, readConsent, () => null) === 'granted';
 
+  // Declined: make sure nothing Google wrote before the reload is left behind.
   useEffect(() => {
-    void initFirebaseAnalytics();
+    if (readConsent() === 'denied') deleteAnalyticsCookies();
+  }, []);
+
+  // Withdrawing consent: Google's script cannot be unloaded, so start from a clean page.
+  useEffect(() => {
+    const onChange = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === 'denied' && (window as GtagWindow).gtag) {
+        window.location.reload();
+      }
+    };
+    window.addEventListener(CONSENT_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(CONSENT_CHANGED_EVENT, onChange);
   }, []);
 
   useEffect(() => {
-    if (!measurementId) return;
+    if (granted) void initFirebaseAnalytics();
+  }, [granted]);
+
+  /*
+   * The gtag queue is set up here rather than in an inline script, so it exists before the
+   * first page view below is recorded: events pushed to `dataLayer` wait there until
+   * Google's script arrives.
+   */
+  useEffect(() => {
+    if (!granted || !measurementId) return;
+    const win = window as GtagWindow;
+    if (win.__cvoGaConfigured === measurementId) return;
+    win.dataLayer = win.dataLayer ?? [];
+    win.gtag = function gtag() {
+      // gtag requires the `arguments` object itself, not an array copy.
+      // eslint-disable-next-line prefer-rest-params
+      win.dataLayer!.push(arguments);
+    };
+    win.gtag('js', new Date());
+    win.gtag('config', measurementId, { send_page_view: false, anonymize_ip: true });
+    win.__cvoGaConfigured = measurementId;
+  }, [granted, measurementId]);
+
+  useEffect(() => {
+    if (!granted || !measurementId) return;
     const query = searchParams.toString();
     trackPageView(query ? `${pathname}?${query}` : pathname);
-  }, [measurementId, pathname, searchParams]);
+  }, [granted, measurementId, pathname, searchParams]);
 
-  if (!measurementId) return null;
+  if (!granted || !measurementId) return null;
 
   return (
-    <>
-      <Script
-        src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
-        strategy="afterInteractive"
-      />
-      <Script id="ga4-init" strategy="afterInteractive">
-        {`window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-window.gtag = gtag;
-gtag('js', new Date());
-gtag('config', '${measurementId}', { send_page_view: false, anonymize_ip: true });`}
-      </Script>
-    </>
+    <Script
+      src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
+      strategy="afterInteractive"
+    />
   );
 }

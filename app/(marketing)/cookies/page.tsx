@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { CookieSettingsButton } from '@/components/analytics/ConsentBanner';
 import { LegalDocument, type LegalSection } from '@/components/marketing/LegalDocument';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { site } from '@/lib/site';
@@ -182,11 +183,14 @@ const SECTIONS: LegalSection[] = [
           Analytics is Google Analytics underneath.
         </p>
         <p>
-          <strong>
-            This software does not ship a consent banner, and where local law requires prior
-            consent for analytics cookies the operator must add one before enabling analytics.
-          </strong>{' '}
-          That is a deployment decision, not something this template can make for you.
+          <strong>Analytics only starts after you press Accept in the cookie banner.</strong>{' '}
+          Until then no Google script is loaded and no analytics cookie is set. Decline is one
+          click, just like Accept, and you can change your mind at any time: choosing Decline
+          later deletes the analytics cookies. Your choice is kept in the{' '}
+          <code>cvo_consent</code> cookie for 6 months, then the banner asks again.
+        </p>
+        <p>
+          <CookieSettingsButton label="Change your cookie settings" />
         </p>
       </>
     ),
@@ -202,12 +206,12 @@ const SECTIONS: LegalSection[] = [
           the receipt — happens there on <code>paypal.com</code> rather than on {site.domain}.
         </p>
         <p>
-          <strong>Nothing of PayPal&apos;s runs on this site.</strong> No page here loads a
-          PayPal script, embeds a PayPal frame, or sets a PayPal cookie. That is worth stating
-          plainly because it used to be otherwise: our previous provider ran its checkout as
-          an overlay on our own pages, and one of its cookies could appear under{' '}
-          {site.domain} in a browser&apos;s developer tools. Under the current arrangement it
-          cannot, because there is nothing of theirs here to set one.
+          <strong>The checkout page shows PayPal&apos;s own payment buttons.</strong> On{' '}
+          <code>/payment/checkout</code>, and only there, the page loads PayPal&apos;s script
+          so that the card form can open inside the page. The card form is a PayPal frame
+          served from <code>paypal.com</code>: what you type into it goes to PayPal, not to us.
+          No other page loads anything of PayPal&apos;s, and no PayPal cookie is set on{' '}
+          {site.domain} itself.
         </p>
         <p>
           PayPal does set cookies on its own site while you are paying — carrying your progress
@@ -289,23 +293,30 @@ const SECTIONS: LegalSection[] = [
               duration: '1 year',
             },
             {
+              name: 'cvo_consent',
+              purpose:
+                'Remembers your answer to the cookie banner: "granted" or "denied", nothing else. Without it the banner would ask on every page.',
+              type: 'First-party cookie · strictly necessary · readable by page script',
+              duration: '6 months',
+            },
+            {
               name: '_ga',
               purpose:
-                'Google Analytics: distinguishes one browser from another. Only present if the operator has configured a measurement id.',
+                'Google Analytics: distinguishes one browser from another. Only set after you accept analytics in the cookie banner.',
               type: 'First-party cookie · analytics · optional',
               duration: 'Google default, approximately 2 years',
             },
             {
               name: '_ga_<measurement-id>',
               purpose:
-                'Google Analytics: keeps analytics session state. Only present if the operator has configured a measurement id.',
+                'Google Analytics: keeps analytics session state. Only set after you accept analytics in the cookie banner.',
               type: 'First-party cookie · analytics · optional',
               duration: 'Google default, approximately 2 years',
             },
             {
               name: 'No payment cookie',
               purpose:
-                'Checkout happens on paypal.com, not here. PayPal sets its own cookies on its own domain while you pay — checkout progress, fraud and risk checks — governed by PayPal’s policy. Nothing of PayPal’s is loaded by this site, so no payment cookie is set on this domain.',
+                'The checkout page shows PayPal’s buttons and card form, served from paypal.com in PayPal’s own frames. PayPal sets its own cookies on its own domain while you pay — checkout progress, fraud and risk checks — governed by PayPal’s policy. No payment cookie is set on this domain.',
               type: 'Not set by this site · not set on this domain',
               duration: 'Not applicable',
             },
@@ -347,10 +358,9 @@ const SECTIONS: LegalSection[] = [
             is genuinely no other way for the server to know it is you.
           </li>
           <li>
-            <strong>Blocking analytics</strong> costs you nothing. No feature depends on it. A
-            browser tracking-protection setting, an extension, or the browser&apos;s{' '}
-            &ldquo;Do Not Track&rdquo; signal will all stop it, and where analytics has not
-            been configured there is nothing to block in the first place.
+            <strong>Declining analytics</strong> costs you nothing. No feature depends on it.
+            Press Decline in the cookie banner; a browser tracking-protection setting or an
+            extension will also stop it.
           </li>
           <li>
             <strong>Blocking the payment provider</strong> is not something this site can be
@@ -410,13 +420,13 @@ export default function CookiePolicyPage() {
           Secure, <code>SameSite=Lax</code>, first-party, and lasts 5 days by default.
         </>,
         <>
-          <strong>Analytics is off unless the operator switches it on.</strong> A fresh
-          installation loads no analytics script and sets no analytics cookie.
+          <strong>Analytics only runs if you accept it in the cookie banner.</strong> Until
+          you do, no analytics script is loaded and no analytics cookie is set.
         </>,
         <>
-          <strong>No payment cookie is set on this site.</strong> Checkout happens on
-          PayPal&apos;s own website, so any cookie it sets belongs to <code>paypal.com</code> and
-          is covered by PayPal&apos;s policy, not this one.
+          <strong>No payment cookie is set on this site.</strong> The checkout page shows
+          PayPal&apos;s buttons and card form from <code>paypal.com</code>, so any cookie PayPal
+          sets belongs to <code>paypal.com</code> and is covered by PayPal&apos;s policy.
         </>,
         <>
           <strong>Your dashboard preferences use localStorage, which is not a cookie</strong>{' '}

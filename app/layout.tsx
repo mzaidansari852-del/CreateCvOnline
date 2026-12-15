@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 import { Analytics } from '@/components/analytics/Analytics';
+import { ConsentBanner } from '@/components/analytics/ConsentBanner';
 import { APP_SHELL_BOOT_SCRIPT } from '@/lib/app-shell';
 import { AuthProvider } from '@/components/auth/AuthProvider';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -86,6 +87,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense fallback={null}>
           <Analytics />
         </Suspense>
+        <ConsentBanner />
       </body>
     </html>
   );

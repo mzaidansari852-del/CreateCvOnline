@@ -148,8 +148,8 @@ const SECTIONS: LegalSection[] = [
             it holds about a transaction, and issues the receipt. The payment runs on
             PayPal&apos;s own website, so it receives whatever you enter there and we receive only
             the order reference, amount, currency, status and the e-mail address on the paying
-            account. Nothing of PayPal&apos;s runs on our pages, which the{' '}
-            <Link href="/cookies">cookie policy</Link> sets out in detail.
+            account. Only the checkout page loads PayPal&apos;s buttons and card form, in
+            PayPal&apos;s own frames, as the <Link href="/cookies">cookie policy</Link> sets out.
           </li>
           <li>
             <strong>Google Fonts.</strong> Typefaces used by the interface and by the CV templates

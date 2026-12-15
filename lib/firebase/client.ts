@@ -66,6 +66,7 @@ export function firebaseStorage(): FirebaseStorage {
 }
 
 /** Firebase Analytics, when both configured and supported by the browser. */
+/** Starts Firebase Analytics. Call only after the visitor accepted analytics cookies. */
 export async function initFirebaseAnalytics(): Promise<void> {
   if (!isFirebaseClientConfigured || !publicEnv.firebase.measurementId) return;
   try {

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { CookieSettingsButton } from '@/components/analytics/ConsentBanner';
 import { LegalDocument, type LegalSection } from '@/components/marketing/LegalDocument';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { site } from '@/lib/site';
@@ -74,8 +75,8 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           We gebruiken geen advertentiecookies, geen social-mediapixels en geen trackers over
-          sites heen. Daarom staat er ook geen cookiebanner op deze site: er zou niets te
-          weigeren zijn.
+          sites heen. Alleen de bezoekersstatistieken (Google Analytics) zijn optioneel, en die
+          starten pas als je in de cookiebanner op “Accepteren” klikt.
         </p>
       </>
     ),
@@ -114,9 +115,14 @@ const SECTIONS: LegalSection[] = [
           bezoeken en onderscheiden de ene browser van de andere.
         </p>
         <p>
-          Voor het werken van de dienst zijn ze niet nodig. Je weigert ze via de instellingen
-          van je browser, een blokkeerextensie, of het “Do Not Track”-signaal als je browser dat
-          stuurt.
+          Voor het werken van de dienst zijn ze niet nodig en{' '}
+          <strong>ze worden alleen geplaatst als je in de cookiebanner op “Accepteren”
+          klikt</strong>. Weigeren is net zo één klik als accepteren, en je kunt je keuze altijd
+          wijzigen: later weigeren verwijdert deze cookies. Je keuze wordt 6 maanden bewaard in
+          het cookie <code>cvo_consent</code>, daarna vraagt de banner het opnieuw.
+        </p>
+        <p>
+          <CookieSettingsButton label="Cookie-instellingen wijzigen" />
         </p>
         <p>
           De inhoud van je cv’s gaat nooit naar een statistiektool. Wat gemeten wordt zijn
@@ -136,8 +142,10 @@ const SECTIONS: LegalSection[] = [
           betaling, de bon — gebeurt daar op <code>paypal.com</code> en niet op {site.domain}.
         </p>
         <p>
-          Van PayPal draait er niets op deze site: geen enkele pagina hier laadt een script van
-          PayPal, plaatst een frame van PayPal of zet een cookie van PayPal. PayPal plaatst eigen
+          Alleen de betaalpagina (<code>/payment/checkout</code>) laadt het script van PayPal, om
+          de knoppen te tonen en het kaartformulier in de pagina te openen. Dat formulier is een
+          venster van PayPal, geladen van <code>paypal.com</code>: wat je daar invult gaat naar
+          PayPal, niet naar ons. Op dit domein wordt geen cookie van PayPal gezet. PayPal plaatst eigen
           cookies op zijn eigen domein terwijl je daar betaalt, voor het volgen van de
           bestelling en zijn
           fraudecontroles. Wij kunnen ze niet lezen en niet sturen; hun duur en doel vallen
@@ -200,6 +208,13 @@ const SECTIONS: LegalSection[] = [
               duration: '1 jaar',
             },
             {
+              name: 'cvo_consent',
+              purpose:
+                'Onthoudt je antwoord op de cookiebanner: “granted” of “denied”, verder niets. Zonder dit cookie zou de banner op elke pagina verschijnen.',
+              type: 'Eigen cookie · strikt noodzakelijk · leesbaar voor scripts op de pagina',
+              duration: '6 maanden',
+            },
+            {
               name: '_ga',
               purpose:
                 'Google Analytics: onderscheidt de ene browser van de andere. Alleen aanwezig als de exploitant een meet-id heeft ingesteld.',
@@ -216,7 +231,7 @@ const SECTIONS: LegalSection[] = [
             {
               name: 'Geen betaalcookie',
               purpose:
-                'Het afrekenen gebeurt op paypal.com, niet hier. PayPal plaatst eigen cookies op zijn eigen domein terwijl je daar betaalt — voortgang van de bestelling, fraude- en risicocontroles — onder het beleid van PayPal. Van PayPal wordt door deze site niets geladen, dus op dit domein wordt geen betaalcookie geplaatst.',
+                'Het afrekenen gebeurt op paypal.com, niet hier. PayPal plaatst eigen cookies op zijn eigen domein terwijl je daar betaalt — voortgang van de bestelling, fraude- en risicocontroles — onder het beleid van PayPal. Alleen de betaalpagina toont de knoppen en het kaartformulier van PayPal, in de eigen vensters van PayPal; op dit domein wordt geen betaalcookie geplaatst.',
               type: 'Niet door deze site geplaatst · niet op dit domein',
               duration: 'Niet van toepassing',
             },
@@ -285,8 +300,8 @@ export default function DutchCookiePolicyPage() {
           standaard.
         </>,
         <>
-          Geen advertentiecookies, geen social-mediapixels, geen trackers over sites heen —
-          vandaar geen cookiebanner.
+          Geen advertentiecookies, geen social-mediapixels, geen trackers over sites heen.
+          Bezoekersstatistieken starten alleen als je ze accepteert in de cookiebanner.
         </>,
         <>Op deze site wordt geen betaalcookie geplaatst; er wordt betaald op paypal.com.</>,
         <>De inhoud van je cv’s gaat naar geen enkele statistiektool.</>,

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { CookieSettingsButton } from '@/components/analytics/ConsentBanner';
 import { LegalDocument, type LegalSection } from '@/components/marketing/LegalDocument';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { site } from '@/lib/site';
@@ -80,8 +81,9 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           Nous n’utilisons aucun cookie publicitaire, aucun pixel de réseau social et aucun
-          traceur inter-sites. Il n’y a donc pas de bandeau de consentement à cliquer sur ce
-          site : il n’y aurait rien à y refuser.
+          traceur inter-sites. La seule chose facultative est la mesure d’audience (Google
+          Analytics), et elle ne démarre que si vous cliquez sur « Accepter » dans le bandeau
+          cookies.
         </p>
       </>
     ),
@@ -121,9 +123,14 @@ const SECTIONS: LegalSection[] = [
           Ils servent à compter les visites et à distinguer un navigateur d’un autre.
         </p>
         <p>
-          Ils ne sont pas nécessaires au fonctionnement du service. Vous pouvez les refuser
-          via les réglages de votre navigateur, une extension de blocage, ou le signal « Do Not
-          Track » lorsque votre navigateur l’envoie.
+          Ils ne sont pas nécessaires au fonctionnement du service et{' '}
+          <strong>ne sont déposés que si vous cliquez sur « Accepter » dans le bandeau
+          cookies</strong>. Refuser se fait en un clic, comme accepter, et vous pouvez changer
+          d’avis à tout moment : refuser ensuite supprime ces cookies. Votre choix est conservé
+          6 mois dans le cookie <code>cvo_consent</code>, puis le bandeau vous le redemande.
+        </p>
+        <p>
+          <CookieSettingsButton label="Modifier mes paramètres de cookies" />
         </p>
         <p>
           Le contenu de vos CV n’est jamais transmis à un outil de mesure d’audience. Ce qui
@@ -144,8 +151,11 @@ const SECTIONS: LegalSection[] = [
           non sur {site.domain}.
         </p>
         <p>
-          Rien de PayPal ne s’exécute sur ce site : aucune de nos pages ne charge un script de
-          PayPal, n’intègre une iframe de PayPal ni ne dépose un cookie de PayPal. PayPal dépose
+          Seule la page de paiement (<code>/payment/checkout</code>) charge le script de PayPal,
+          pour afficher ses boutons et ouvrir son formulaire de carte dans la page. Ce
+          formulaire est une fenêtre de PayPal servie depuis <code>paypal.com</code> : ce que
+          vous y saisissez va à PayPal, pas à nous. Aucun cookie de PayPal n’est déposé sur ce
+          domaine. PayPal dépose
           ses propres cookies sur son propre domaine pendant que vous y payez, pour le suivi de
           la commande et ses
           contrôles antifraude. Nous ne pouvons ni les lire ni les contrôler ; leur durée et
@@ -211,6 +221,13 @@ const SECTIONS: LegalSection[] = [
               duration: '1 an',
             },
             {
+              name: 'cvo_consent',
+              purpose:
+                'Retient votre réponse au bandeau cookies : « granted » ou « denied », rien d’autre. Sans lui, le bandeau réapparaîtrait sur chaque page.',
+              type: 'Cookie interne · strictement nécessaire · lisible par les scripts de la page',
+              duration: '6 mois',
+            },
+            {
               name: '_ga',
               purpose:
                 'Google Analytics : distingue un navigateur d’un autre. Présent uniquement si l’exploitant a configuré un identifiant de mesure.',
@@ -227,7 +244,7 @@ const SECTIONS: LegalSection[] = [
             {
               name: 'Aucun cookie de paiement',
               purpose:
-                'Le paiement se déroule sur paypal.com, pas ici. PayPal dépose ses propres cookies sur son propre domaine pendant que vous y payez — suivi de la commande, contrôles antifraude — selon la politique de PayPal. Rien de PayPal n’est chargé par ce site, donc aucun cookie de paiement n’est déposé sur ce domaine.',
+                'Le paiement se déroule sur paypal.com, pas ici. PayPal dépose ses propres cookies sur son propre domaine pendant que vous y payez — suivi de la commande, contrôles antifraude — selon la politique de PayPal. Seule la page de paiement affiche les boutons et le formulaire de carte de PayPal, dans ses propres fenêtres ; aucun cookie de paiement n’est déposé sur ce domaine.',
               type: 'Non déposé par ce site · pas sur ce domaine',
               duration: 'Sans objet',
             },
@@ -299,8 +316,8 @@ export default function FrenchCookiePolicyPage() {
           d’autre par défaut.
         </>,
         <>
-          Aucun cookie publicitaire, aucun pixel de réseau social, aucun traceur inter-sites —
-          d’où l’absence de bandeau de consentement.
+          Aucun cookie publicitaire, aucun pixel de réseau social, aucun traceur inter-sites.
+          La mesure d’audience ne démarre que si vous l’acceptez dans le bandeau cookies.
         </>,
         <>
           Les cookies de PayPal n’apparaissent qu’à partir du moment où vous ouvrez la fenêtre

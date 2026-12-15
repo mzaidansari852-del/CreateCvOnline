@@ -58,6 +58,9 @@ export function trackEvent(event: AnalyticsEvent, params: AnalyticsParams = {}):
 
 async function logToFirebase(event: AnalyticsEvent, params: AnalyticsParams): Promise<void> {
   try {
+    // Only with the visitor's consent — see `lib/analytics/consent.ts`.
+    const { hasAnalyticsConsent } = await import('@/lib/analytics/consent');
+    if (!hasAnalyticsConsent()) return;
     const { publicEnv } = await import('@/lib/env');
     if (!publicEnv.firebase.measurementId) return;
     const [{ getAnalytics, isSupported, logEvent }, { firebaseApp }] = await Promise.all([

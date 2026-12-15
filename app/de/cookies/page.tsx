@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { CookieSettingsButton } from '@/components/analytics/ConsentBanner';
 import { LegalDocument, type LegalSection } from '@/components/marketing/LegalDocument';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { site } from '@/lib/site';
@@ -75,8 +76,9 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           Wir setzen keine Werbe-Cookies, keine Social-Media-Pixel und keine
-          seitenübergreifenden Tracker. Deshalb gibt es hier auch kein Consent-Banner: Es
-          gäbe nichts abzulehnen.
+          seitenübergreifenden Tracker. Freiwillig ist nur die Reichweitenmessung (Google
+          Analytics), und sie startet erst, wenn Sie im Cookie-Banner auf „Akzeptieren“
+          klicken.
         </p>
       </>
     ),
@@ -115,9 +117,14 @@ const SECTIONS: LegalSection[] = [
           zählen Besuche und unterscheiden einen Browser vom anderen.
         </p>
         <p>
-          Für den Betrieb des Dienstes sind sie nicht erforderlich. Sie können sie über die
-          Einstellungen Ihres Browsers, eine Blocker-Erweiterung oder das
-          „Do Not Track“-Signal ablehnen.
+          Für den Betrieb des Dienstes sind sie nicht erforderlich und{' '}
+          <strong>werden nur gesetzt, wenn Sie im Cookie-Banner auf „Akzeptieren“
+          klicken</strong>. Ablehnen ist genauso ein Klick wie Zustimmen, und Sie können Ihre
+          Wahl jederzeit ändern: Ein späteres Ablehnen löscht diese Cookies. Ihre Wahl wird
+          6 Monate im Cookie <code>cvo_consent</code> gespeichert, danach fragt das Banner neu.
+        </p>
+        <p>
+          <CookieSettingsButton label="Cookie-Einstellungen ändern" />
         </p>
         <p>
           Die Inhalte Ihrer Lebensläufe werden nie an ein Analysewerkzeug übermittelt.
@@ -138,8 +145,11 @@ const SECTIONS: LegalSection[] = [
           <code>paypal.com</code> statt und nicht auf {site.domain}.
         </p>
         <p>
-          Von PayPal läuft auf dieser Website nichts. Keine unserer Seiten lädt ein Skript von
-          PayPal, bindet einen Frame von PayPal ein oder setzt ein Cookie von PayPal. PayPal setzt
+          Nur die Bezahlseite (<code>/payment/checkout</code>) lädt das Skript von PayPal, um
+          dessen Schaltflächen anzuzeigen und das Kartenformular in der Seite zu öffnen. Dieses
+          Formular ist ein Fenster von PayPal, ausgeliefert von <code>paypal.com</code>: Was Sie
+          dort eingeben, geht an PayPal, nicht an uns. Auf dieser Domain wird kein Cookie von
+          PayPal gesetzt. PayPal setzt
           eigene Cookies auf der eigenen Domain, während Sie dort bezahlen — für den
           Bestellverlauf und die Betrugsprüfung. Diese unterliegen der Richtlinie von PayPal,
           nicht dieser; wir können sie weder lesen noch setzen noch steuern.
@@ -200,6 +210,13 @@ const SECTIONS: LegalSection[] = [
               duration: '1 Jahr',
             },
             {
+              name: 'cvo_consent',
+              purpose:
+                'Speichert Ihre Antwort auf das Cookie-Banner: „granted“ oder „denied“, sonst nichts. Ohne dieses Cookie würde das Banner auf jeder Seite erscheinen.',
+              type: 'Eigenes Cookie · unbedingt erforderlich · von Seitenskripten lesbar',
+              duration: '6 Monate',
+            },
+            {
               name: '_ga',
               purpose:
                 'Google Analytics: unterscheidet einen Browser vom anderen. Nur vorhanden, wenn der Betreiber eine Mess-ID konfiguriert hat.',
@@ -216,7 +233,7 @@ const SECTIONS: LegalSection[] = [
             {
               name: 'Kein Zahlungs-Cookie',
               purpose:
-                'Der Bezahlvorgang findet auf paypal.com statt, nicht hier. PayPal setzt eigene Cookies auf der eigenen Domain, während Sie dort bezahlen — Bestellverlauf, Betrugs- und Risikoprüfung — nach der Richtlinie von PayPal. Von PayPal wird auf dieser Website nichts geladen, hier wird also kein Zahlungs-Cookie gesetzt.',
+                'Der Bezahlvorgang findet auf paypal.com statt, nicht hier. PayPal setzt eigene Cookies auf der eigenen Domain, während Sie dort bezahlen — Bestellverlauf, Betrugs- und Risikoprüfung — nach der Richtlinie von PayPal. Nur die Bezahlseite zeigt die Schaltflächen und das Kartenformular von PayPal in dessen eigenen Fenstern; auf dieser Domain wird kein Zahlungs-Cookie gesetzt.',
               type: 'Nicht von dieser Website gesetzt · nicht auf dieser Domain',
               duration: 'Nicht zutreffend',
             },
@@ -286,8 +303,8 @@ export default function GermanCookiePolicyPage() {
           nichts.
         </>,
         <>
-          Keine Werbe-Cookies, keine Social-Media-Pixel, keine seitenübergreifenden Tracker —
-          deshalb auch kein Consent-Banner.
+          Keine Werbe-Cookies, keine Social-Media-Pixel, keine seitenübergreifenden Tracker.
+          Die Reichweitenmessung startet nur, wenn Sie im Cookie-Banner zustimmen.
         </>,
         <>Auf dieser Website wird kein Zahlungs-Cookie gesetzt; bezahlt wird auf paypal.com.</>,
         <>Die Inhalte Ihrer Lebensläufe gehen an kein Analysewerkzeug.</>,

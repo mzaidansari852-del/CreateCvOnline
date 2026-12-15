@@ -50,6 +50,13 @@ export const redaktionDe: BlogAuthor = {
   avatarInitials: 'CC',
 };
 
+/** The founder's own byline, for articles written personally. */
+export const saadTriss: BlogAuthor = {
+  name: 'Saad Triss',
+  role: 'Founder, CreateCVOnline',
+  avatarInitials: 'ST',
+};
+
 /**
  * Every byline an article can carry, by a stable key.
  *
@@ -62,6 +69,7 @@ export const BLOG_AUTHORS = {
   regionalDesk,
   redactionFr,
   redaktionDe,
+  saadTriss,
 } as const satisfies Record<string, BlogAuthor>;
 
 export type BlogAuthorKey = keyof typeof BLOG_AUTHORS;

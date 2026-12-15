@@ -70,3 +70,27 @@ describe('PayPalCheckoutButton on a slow first visit', () => {
     expect(screen.queryByTestId('paypal-sdk-buttons')).toBeNull();
   });
 });
+
+describe('loadedElsewhere', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  function navigatedTo(url: string) {
+    vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
+      { name: url } as PerformanceEntry,
+    ]);
+  }
+
+  it('is true after an in-app link from another page', async () => {
+    const { loadedElsewhere } = await import('@/components/payments/PayPalCheckoutButton');
+    window.history.replaceState(null, '', '/payment/checkout?plan=lifetime');
+    navigatedTo('https://www.createcvonline.com/fr/tarifs');
+    expect(loadedElsewhere()).toBe(true);
+  });
+
+  it('is false when the checkout itself was loaded (no reload loop)', async () => {
+    const { loadedElsewhere } = await import('@/components/payments/PayPalCheckoutButton');
+    window.history.replaceState(null, '', '/payment/checkout?plan=lifetime');
+    navigatedTo('https://www.createcvonline.com/payment/checkout?plan=lifetime');
+    expect(loadedElsewhere()).toBe(false);
+  });
+});

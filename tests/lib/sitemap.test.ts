@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import sitemap from '@/app/sitemap';
 import { blogPath, getAllPosts } from '@/lib/blog';
-import { LOCALES } from '@/lib/i18n/locales';
+import { LOCALES, TRANSLATED_PATHS } from '@/lib/i18n/locales';
 import { TEMPLATES, TEMPLATE_CATEGORIES } from '@/lib/cv/template-registry';
 import { isPrivatePath, site } from '@/lib/site';
 
@@ -37,6 +37,15 @@ describe('sitemap coverage', () => {
     for (const category of TEMPLATE_CATEGORIES) {
       expect(byUrl.has(`${site.url}/templates/${category.slug}`)).toBe(true);
     }
+  });
+
+  it('lists the English page of every translated cluster', () => {
+    // `/ai-cv-builder` and `/import-cv` shipped with only their translations listed, so the
+    // French, German and Dutch entries named an English page the sitemap never mentioned.
+    const missing = Object.values(TRANSLATED_PATHS)
+      .map((group) => group.en)
+      .filter((en) => !entries.some((entry) => path(entry.url) === en));
+    expect(missing).toEqual([]);
   });
 
   it('leaks no private path', () => {

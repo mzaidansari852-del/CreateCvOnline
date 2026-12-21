@@ -407,6 +407,16 @@ export default function CvBuilderPage() {
                 description: 'Exactly what the free plan includes, and what it does not.',
               },
               {
+                label: 'AI CV builder',
+                href: '/ai-cv-builder',
+                description: 'Answer ten questions in plain words and get a drafted CV.',
+              },
+              {
+                label: 'Import a CV',
+                href: '/import-cv',
+                description: 'Upload a PDF or Word file and keep editing it here.',
+              },
+              {
                 label: 'Why build a CV online',
                 href: '/create-cv-online',
                 description: 'The browser compared honestly with Word, Docs and a designer.',

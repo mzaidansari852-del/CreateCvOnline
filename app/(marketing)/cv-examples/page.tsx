@@ -507,6 +507,11 @@ export default function CvExamplesPage() {
                 description: 'Ten fields, each with its own metrics, section order and mistakes.',
               },
               {
+                label: 'CV with no work experience',
+                href: '/cv-no-experience',
+                description: 'What to put in place of an employment history, and in what order.',
+              },
+              {
                 label: 'Resume examples',
                 href: '/resume-examples',
                 description: 'Whole sections rewritten side by side, not just single bullets.',

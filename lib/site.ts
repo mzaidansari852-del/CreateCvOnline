@@ -155,6 +155,8 @@ export const footerNav: NavGroup[] = [
       { label: 'CV maker', href: '/cv-maker' },
       { label: 'Resume builder', href: '/resume-builder' },
       { label: 'Resume maker', href: '/resume-maker' },
+      { label: 'AI CV builder', href: '/ai-cv-builder' },
+      { label: 'Import a CV', href: '/import-cv' },
       { label: 'Features', href: '/features' },
       { label: 'Pricing', href: '/pricing' },
     ],
@@ -175,6 +177,7 @@ export const footerNav: NavGroup[] = [
     links: [
       { label: 'CV examples', href: '/cv-examples' },
       { label: 'CV advice by profession', href: '/cv-for' },
+      { label: 'CV with no experience', href: '/cv-no-experience' },
       { label: 'Resume examples', href: '/resume-examples' },
       { label: 'Create a CV online', href: '/create-cv-online' },
       { label: 'Free CV builder', href: '/free-cv-builder' },

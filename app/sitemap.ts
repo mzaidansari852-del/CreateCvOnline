@@ -97,6 +97,8 @@ const STATIC_ROUTES: Entry[] = [
   { path: '/ats-cv', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/ats-resume', priority: 0.85, changeFrequency: 'monthly' },
   { path: '/free-cv-builder', priority: 0.85, changeFrequency: 'monthly' },
+  { path: '/ai-cv-builder', priority: 0.85, changeFrequency: 'monthly' },
+  { path: '/import-cv', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/cv-examples', priority: 0.85, changeFrequency: 'monthly' },
   { path: '/cv-for', priority: 0.85, changeFrequency: 'monthly' },
   /*

@@ -77,6 +77,23 @@ describe('site footer', () => {
     }
   });
 
+  it('links the landing pages nothing else on the site links to', () => {
+    // These were published with few or no inbound links, which leaves a crawler little
+    // reason to fetch them.
+    const expected = {
+      en: ['/ai-cv-builder', '/import-cv', '/cv-no-experience'],
+      fr: ['/fr/cv-avec-ia', '/fr/importer-un-cv'],
+      de: ['/de/lebenslauf-mit-ki', '/de/lebenslauf-importieren'],
+      nl: ['/nl/cv-met-ai', '/nl/cv-importeren'],
+    };
+    for (const locale of LOCALES) {
+      const { container } = renderAt(locale);
+      const hrefs = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+      for (const href of expected[locale]) expect(hrefs, `${locale}: ${href}`).toContain(href);
+      cleanup();
+    }
+  });
+
   it('points category links at the pages for that language', () => {
     for (const [locale, root] of [
       ['fr', '/fr/modeles-de-cv/'],
